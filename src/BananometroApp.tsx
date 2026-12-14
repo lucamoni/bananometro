@@ -1519,15 +1519,73 @@ export default function BananometroApp() {
     }
   }
 
-  const sendScoutNotification = useCallback((title, body) => {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      const n = new Notification(title, { body, icon: '/icon.svg' })
-      n.onclick = () => {
-        window.focus()
-        setShowDailyCheckin(true)
+  const sendScoutNotification = useCallback(async (title, body) => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration()
+        if (reg && 'showNotification' in reg) {
+          await reg.showNotification(title, {
+            body,
+            icon: '/logo.png',
+            badge: '/logo.png',
+            tag: 'bananometro-checkin',
+            renotify: true,
+          })
+          return
+        }
       }
+    } catch {
+      // Fallback alla notifica standard
+    }
+    const n = new Notification(title, { body, icon: '/logo.png' })
+    n.onclick = () => {
+      window.focus()
+      setShowDailyCheckin(true)
     }
   }, [])
+
+  const downloadDailyCalendarReminder = () => {
+    const [hh, mm] = (profile?.daily_notif_time || '08:30').split(':')
+    const now = new Date()
+    const pad = (n) => String(n).padStart(2, '0')
+    const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`
+    const startTime = `${datePart}T${pad(hh)}${pad(mm)}00`
+    const endMin = Math.min(59, Number(mm) + 10)
+    const endTime = `${datePart}T${pad(hh)}${pad(endMin)}00`
+
+    const icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Bananometro//Checkin//IT',
+      'BEGIN:VEVENT',
+      `UID:bananometro-daily-${Date.now()}@bananometro`,
+      `DTSTAMP:${datePart}T000000Z`,
+      `DTSTART:${startTime}`,
+      `DTEND:${endTime}`,
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:🍌 Check-in Bananometro: quante banane hai oggi?',
+      `DESCRIPTION:Apri Bananometro (${window.location.origin}) e segna le tue banane di oggi!`,
+      'BEGIN:VALARM',
+      'TRIGGER:-PT0M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:🍌 Check-in Bananometro!',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+
+    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'checkin-bananometro.ics'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+    showToast('Promemoria Calendario pronto! 📅🔔')
+  }
 
   const enableNotifications = async () => {
     if (typeof Notification === 'undefined') {
@@ -1537,7 +1595,7 @@ export default function BananometroApp() {
     const perm = await Notification.requestPermission()
     setNotifPermission(perm)
     if (perm === 'granted') {
-      sendScoutNotification(
+      await sendScoutNotification(
         '🍌 Check-in Banane attivo!',
         `Ciao ${profile?.display_name || ''}! Ogni giorno alle ${profile?.daily_notif_time || '08:30'} ti chiederò quante banane hai.`
       )
@@ -1552,13 +1610,14 @@ export default function BananometroApp() {
     if (!session?.user || !profile || todayCheckin) return
     const checkReminder = () => {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
-      const alreadyNotified = localStorage.getItem(`bananometro_notified_${todayStr}`)
-      if (alreadyNotified) return
+      const notifTime = profile.daily_notif_time || '08:30'
+      const notifKey = `bananometro_notified_${todayStr}_${notifTime}`
+      if (localStorage.getItem(notifKey)) return
 
-      const [hh, mm] = (profile.daily_notif_time || '08:30').split(':').map(Number)
+      const [hh, mm] = notifTime.split(':').map(Number)
       const now = new Date()
       if (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm)) {
-        localStorage.setItem(`bananometro_notified_${todayStr}`, 'true')
+        localStorage.setItem(notifKey, 'true')
         sendScoutNotification(
           '🍌 Buongiorno! Quante banane hai oggi?',
           'Tocca qui per fare il check-in in 2 secondi e aggiornare la tua media del mese!'
@@ -1566,8 +1625,15 @@ export default function BananometroApp() {
       }
     }
     checkReminder()
-    const timer = setInterval(checkReminder, 60000)
-    return () => clearInterval(timer)
+    const timer = setInterval(checkReminder, 15000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') checkReminder()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [session, profile, todayCheckin, todayStr, sendScoutNotification])
 
   useEffect(() => {
