@@ -930,6 +930,12 @@ function AuthScreen() {
     setMessage(null)
     localStorage.setItem('bananometro_selected_mode', selectedMode)
 
+    const handleSubmit = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
+    setMessage(null)
+
     try {
       if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -938,6 +944,7 @@ function AuthScreen() {
         if (error) throw error
         setMessage('Ti abbiamo mandato una mail per reimpostare la password! Controlla la posta 🔑')
       } else if (mode === 'magic') {
+        localStorage.setItem('bananometro_selected_mode', selectedMode)
         const { error } = await supabase.auth.signInWithOtp({
           email,
           options: {
@@ -948,6 +955,7 @@ function AuthScreen() {
         if (error) throw error
         setMessage('Ti abbiamo mandato un Magic Link via email! Apri la posta e clicca per entrare.')
       } else if (mode === 'signup') {
+        localStorage.setItem('bananometro_selected_mode', selectedMode)
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -963,6 +971,7 @@ function AuthScreen() {
           setMessage('Account creato! Controlla la tua email per confermare e accedere.')
         }
       } else {
+        localStorage.removeItem('bananometro_selected_mode')
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       }
@@ -1445,11 +1454,11 @@ export default function BananometroApp() {
   const SARCASTIC_TIPS = isScout ? SARCASTIC_TIPS_SCOUT : SARCASTIC_TIPS_NORMAL
 
   const scoutStaffsCount = useMemo(
-    () => staffs.filter((s) => (s.app_mode || 'scout') === 'scout').length,
+    () => staffs.filter((s) => (s.app_mode || 'normal') === 'scout').length,
     [staffs]
   )
   const normalStaffsCount = useMemo(
-    () => staffs.filter((s) => s.app_mode === 'normal').length,
+    () => staffs.filter((s) => (s.app_mode || 'normal') === 'normal').length,
     [staffs]
   )
 
@@ -1458,7 +1467,7 @@ export default function BananometroApp() {
   const showEnvSwitcher = hasScoutEnv && hasNormalEnv
 
   const envStaffs = useMemo(
-    () => staffs.filter((s) => (s.app_mode || 'scout') === appMode),
+    () => staffs.filter((s) => (s.app_mode || 'normal') === appMode),
     [staffs, appMode]
   )
   const envStaffIds = useMemo(() => new Set(envStaffs.map((s) => s.id)), [envStaffs])
@@ -1549,8 +1558,7 @@ export default function BananometroApp() {
   useEffect(() => {
     if (!session?.user || !profile || todayCheckin) return
     const checkReminder = () => {
-      if (Notification.permission !== 'granted') return
-      const alreadyNotified = localStorage.getItem(`bananometro_notified_${todayStr}`)
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return      const alreadyNotified = localStorage.getItem(`bananometro_notified_${todayStr}`)
       if (alreadyNotified) return
 
       const [hh, mm] = (profile.daily_notif_time || '08:30').split(':').map(Number)
@@ -1651,7 +1659,8 @@ export default function BananometroApp() {
       supabase.from('tasks').select('*, subtasks(*)').order('due_date', { ascending: true, nullsFirst: false }),
     ])
 
-    let resolvedMode = prof?.app_mode || 'scout'
+    const metaMode = session.user.user_metadata?.app_mode
+    let resolvedMode = prof?.app_mode || (metaMode === 'scout' || metaMode === 'normal' ? metaMode : 'scout')
     const chosenAtLogin = localStorage.getItem('bananometro_selected_mode')
     if (joinedSpaceId && myStaffs) {
       const joinedSpace = myStaffs.find((s) => s.id === joinedSpaceId)
@@ -1676,7 +1685,7 @@ export default function BananometroApp() {
     setEvents(evs || [])
     setAllTasks(tks || [])
 
-    const modeStaffs = (myStaffs || []).filter((s) => (s.app_mode || 'scout') === resolvedMode)
+    const modeStaffs = (myStaffs || []).filter((s) => (s.app_mode || 'normal') === resolvedMode)
     if (joinedSpaceId) {
       setActiveStaffId(joinedSpaceId)
     } else {
