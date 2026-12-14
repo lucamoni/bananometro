@@ -10,7 +10,7 @@ import { supabase } from './supabaseClient'
 
 // ==========================================
 // COSTANTI, EMOJI & TIPS PER AMBIENTE
-// ==========================================
+// =========================================
 const AVATARS_SCOUT = [
   '🍌', '⚜️', '🏕️', '⛺', '🔥', '🧭', '🥾', '🎒', '🗺️', '🔦',
   '🐺', '🐻', '🐆', '🐍', '🐘', '🐒', '🦊', '🦉', '🦅', '🦝',
@@ -1168,6 +1168,144 @@ function AuthScreen() {
     </div>
   )
 }
+// ==========================================
+// SCHERMATA DEDICATA: REIMPOSTA PASSWORD
+// ==========================================
+function ResetPasswordScreen({ hasSession, initialError, onSuccess, onCancel }) {
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(initialError || null)
+
+  useEffect(() => {
+    if (initialError) setError(initialError)
+  }, [initialError])
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError(null)
+    if (newPassword.length < 6) {
+      setError('La password deve avere almeno 6 caratteri.')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setError('Le due password non coincidono.')
+      return
+    }
+    setSaving(true)
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    setSaving(false)
+    if (error) {
+      setError(error.message || 'Impossibile aggiornare la password. Richiedi un nuovo link.')
+    } else {
+      onSuccess()
+    }
+  }
+
+  return (
+    <div
+      className="min-h-[100dvh] w-full overflow-x-hidden bg-[#FFF9EB] flex items-center justify-center px-3.5 py-6"
+      style={{
+        fontFamily: "'Nunito', sans-serif",
+        backgroundImage: 'radial-gradient(#E8DCC4 1.2px, transparent 1.2px)',
+        backgroundSize: '20px 20px',
+      }}
+    >
+      <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 sm:p-6 shadow-[6px_6px_0px_#2C1E14] space-y-4">
+        <div className="flex flex-col items-center text-center">
+          <BananaMascot mood="smug" mode="normal" size={84} />
+          <span
+            className="mt-2 px-3 py-1 rounded-full bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-xs font-black"
+            style={{ fontFamily: "'Fredoka', sans-serif" }}
+          >
+            Sicurezza Casco 🔑
+          </span>
+          <h1 className="text-2xl font-bold text-[#2C1E14] mt-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            Imposta la Nuova Password
+          </h1>
+          <p className="text-xs font-bold text-[#6E5643] mt-1">
+            Scegli una nuova password per entrare subito su Bananometro:
+          </p>
+        </div>
+
+        {!hasSession && !error ? (
+          <div className="py-6 flex flex-col items-center gap-2 text-xs font-extrabold text-[#6E5643]">
+            <Loader2 className="w-7 h-7 animate-spin text-[#2C1E14]" />
+            <span>Verifica del link di sicurezza in corso...</span>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div>
+              <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">
+                Nuova Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Almeno 6 caratteri"
+                  className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] touch-manipulation transition ${
+                    showPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
+                  }`}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">
+                Conferma Nuova Password
+              </label>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Ripeti la nuova password"
+                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-rose-950 text-xs font-extrabold">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={saving || !hasSession}
+              className="w-full py-3 rounded-2xl bg-emerald-300 hover:bg-emerald-400 active:translate-y-0.5 touch-manipulation border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-base text-[#2C1E14] flex items-center justify-center gap-2 transition disabled:opacity-50"
+              style={{ fontFamily: "'Fredoka', sans-serif" }}
+            >
+              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+              Salva ed Entra nel Casco ✅
+            </button>
+
+            <button
+              type="button"
+              onClick={onCancel}
+              className="w-full py-2 text-xs font-extrabold text-[#6E5643] underline touch-manipulation"
+            >
+              ← Torna alla schermata di accesso
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
 
 // ==========================================
 // APPLICAZIONE PRINCIPALE
@@ -1213,32 +1351,39 @@ export default function BananometroApp() {
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [showGuide, setShowGuide] = useState(false)
   const [showDailyCheckin, setShowDailyCheckin] = useState(false)
-  const [isRecoveryFlow, setIsRecoveryFlow] = useState(() => {
-    if (typeof window === 'undefined') return false
-    const fullUrl = window.location.search + window.location.hash
-    return fullUrl.includes('recovery=1') || fullUrl.includes('type=recovery')
-  })
-  const [showNewPasswordModal, setShowNewPasswordModal] = useState(false)
+
   const [newPasswordValue, setNewPasswordValue] = useState('')
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [newEmailValue, setNewEmailValue] = useState('')
   const [savingAuthUpdate, setSavingAuthUpdate] = useState(false)
 
-  const handleUpdatePassword = async (e) => {
-    e.preventDefault()
-    if (newPasswordValue.length < 6) return
-    setSavingAuthUpdate(true)
-    const { error } = await supabase.auth.updateUser({ password: newPasswordValue })
-    setSavingAuthUpdate(false)
-    if (error) {
-      showToast(`Errore: ${error.message}`)
-    } else {
-      setNewPasswordValue('')
-      setIsRecoveryFlow(false)
-      setShowNewPasswordModal(false)
-      showToast('Nuova password salvata! 🔐🍌')
+  const [isRecoveryFlow, setIsRecoveryFlow] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const fullUrl = window.location.search + window.location.hash
+    return fullUrl.includes('recovery=1') || fullUrl.includes('type=recovery')
+  })
+  const [recoveryError, setRecoveryError] = useState(null)
+  const [newEmailValue, setNewEmailValue] = useState('')
+  const [savingAuthUpdate, setSavingAuthUpdate] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const tokenHash = params.get('token_hash')
+    const type = params.get('type')
+
+    if (tokenHash && type === 'recovery') {
+      setIsRecoveryFlow(true)
+      supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }).then(({ data, error }) => {
+        window.history.replaceState({}, '', window.location.pathname)
+        if (error) {
+          setRecoveryError('Questo link è scaduto o è già stato usato. Torna al login e chiedine uno nuovo.')
+        } else if (data?.session) {
+          setSession(data.session)
+        }
+        setAuthReady(true)
+      })
     }
-  }
+  }, [])
 
   const handleUpdateEmail = async () => {
     const trimmed = newEmailValue.trim()
@@ -1841,11 +1986,29 @@ export default function BananometroApp() {
   // ==========================================
   // RENDERING CONDIZIONALE
   // ==========================================
-  if (!authReady) {
+  if (!authReady && !isRecoveryFlow) {
     return (
       <div className="min-h-[100dvh] bg-[#FFF9EB] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#2C1E14]" />
       </div>
+    )
+  }
+
+  if (isRecoveryFlow) {
+    return (
+      <ResetPasswordScreen
+        hasSession={Boolean(session)}
+        initialError={recoveryError}
+        onSuccess={() => {
+          setIsRecoveryFlow(false)
+          setRecoveryError(null)
+          showToast('Nuova password salvata! 🔐🍌')
+        }}
+        onCancel={() => {
+          setIsRecoveryFlow(false)
+          setRecoveryError(null)
+        }}
+      />
     )
   }
 
