@@ -928,13 +928,6 @@ function AuthScreen() {
     setLoading(true)
     setError(null)
     setMessage(null)
-    localStorage.setItem('bananometro_selected_mode', selectedMode)
-
-    const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    setMessage(null)
 
     try {
       if (mode === 'forgot') {
@@ -1558,7 +1551,8 @@ export default function BananometroApp() {
   useEffect(() => {
     if (!session?.user || !profile || todayCheckin) return
     const checkReminder = () => {
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return      const alreadyNotified = localStorage.getItem(`bananometro_notified_${todayStr}`)
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+      const alreadyNotified = localStorage.getItem(`bananometro_notified_${todayStr}`)
       if (alreadyNotified) return
 
       const [hh, mm] = (profile.daily_notif_time || '08:30').split(':').map(Number)
