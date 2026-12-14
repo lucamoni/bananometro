@@ -894,7 +894,7 @@ function AuthScreen() {
   const [selectedMode, setSelectedMode] = useState(
     () => localStorage.getItem('bananometro_selected_mode') || 'normal'
   )
-  const [mode, setMode] = useState('login')
+  const [mode, setMode] = useState('login') // 'login' | 'signup' | 'magic' | 'forgot'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -917,7 +917,13 @@ function AuthScreen() {
     localStorage.setItem('bananometro_selected_mode', selectedMode)
 
     try {
-      if (mode === 'magic') {
+      if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin,
+        })
+        if (error) throw error
+        setMessage('Ti abbiamo mandato una mail per reimpostare la password! Controlla la posta 🔑')
+      } else if (mode === 'magic') {
         const { error } = await supabase.auth.signInWithOtp({
           email,
           options: {
@@ -1024,7 +1030,7 @@ function AuthScreen() {
                 type="button"
                 onClick={() => { setMode(tab.id); setError(null); setMessage(null) }}
                 className={`py-2 rounded-xl text-xs font-extrabold transition ${
-                  mode === tab.id
+                  mode === tab.id || (tab.id === 'login' && mode === 'forgot')
                     ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
                     : 'text-[#6E5643]'
                 }`}
@@ -1063,9 +1069,20 @@ function AuthScreen() {
               />
             </div>
 
-            {mode !== 'magic' && (
+            {(mode === 'login' || mode === 'signup') && (
               <div>
-                <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">Password</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-extrabold uppercase text-[#6E5643]">Password</label>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => { setMode('forgot'); setError(null); setMessage(null) }}
+                      className="text-[11px] font-extrabold text-indigo-700 underline"
+                    >
+                      Password dimenticata?
+                    </button>
+                  )}
+                </div>
                 <input
                   type="password"
                   required
@@ -1075,6 +1092,19 @@ function AuthScreen() {
                   placeholder="Almeno 6 caratteri"
                   className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
+              </div>
+            )}
+
+            {mode === 'forgot' && (
+              <div className="flex justify-between items-center text-xs font-bold text-[#6E5643]">
+                <span>Inserisci la tua email per ricevere il link di reset.</span>
+                <button
+                  type="button"
+                  onClick={() => { setMode('login'); setError(null); setMessage(null) }}
+                  className="font-extrabold text-[#2C1E14] underline shrink-0 ml-2"
+                >
+                  ← Torna al login
+                </button>
               </div>
             )}
 
@@ -1100,12 +1130,13 @@ function AuthScreen() {
                 ? 'Entra nel Casco 🍌'
                 : mode === 'signup'
                   ? 'Prendi le mie Banane 🍌'
-                  : 'Invia Magic Link ✨'}
+                  : mode === 'forgot'
+                    ? 'Invia Link Reset Password 🔑'
+                    : 'Invia Magic Link ✨'}
             </button>
           </form>
         </div>
 
-        {/* Riquadro guida installazione App su Home (iPhone / Android) */}
         <PwaInstallCard />
       </div>
     </div>
@@ -1156,7 +1187,39 @@ export default function BananometroApp() {
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [showGuide, setShowGuide] = useState(false)
   const [showDailyCheckin, setShowDailyCheckin] = useState(false)
+  const [showNewPasswordModal, setShowNewPasswordModal] = useState(false)
+  const [newPasswordValue, setNewPasswordValue] = useState('')
+  const [newEmailValue, setNewEmailValue] = useState('')
+  const [savingAuthUpdate, setSavingAuthUpdate] = useState(false)
 
+  const handleUpdatePassword = async (e) => {
+    e.preventDefault()
+    if (newPasswordValue.length < 6) return
+    setSavingAuthUpdate(true)
+    const { error } = await supabase.auth.updateUser({ password: newPasswordValue })
+    setSavingAuthUpdate(false)
+    if (error) {
+      showToast(`Errore: ${error.message}`)
+    } else {
+      setNewPasswordValue('')
+      setShowNewPasswordModal(false)
+      showToast('Nuova password salvata! 🔐🍌')
+    }
+  }
+
+  const handleUpdateEmail = async () => {
+    const trimmed = newEmailValue.trim()
+    if (!trimmed || trimmed === session?.user?.email) return
+    setSavingAuthUpdate(true)
+    const { error } = await supabase.auth.updateUser({ email: trimmed })
+    setSavingAuthUpdate(false)
+    if (error) {
+      showToast(`Errore: ${error.message}`)
+    } else {
+      setNewEmailValue('')
+      showToast('Controlla la nuova email per confermare il cambio! 📬')
+    }
+  }
   // Form states
   const [newStaffName, setNewStaffName] = useState('')
   const [newStaffType, setNewStaffType] = useState('coca')
@@ -1373,6 +1436,9 @@ export default function BananometroApp() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
       setAuthReady(true)
+      if (event === 'PASSWORD_RECOVERY') {
+        setShowNewPasswordModal(true)
+      }
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -3063,6 +3129,28 @@ export default function BananometroApp() {
               />
             </div>
             <div>
+              <label className="text-xs font-extrabold uppercase text-[#6E5643]">
+                Email ({session.user.email})
+              </label>
+              <div className="flex gap-2 mt-1">
+                <input
+                  type="email"
+                  value={newEmailValue}
+                  onChange={(e) => setNewEmailValue(e.target.value)}
+                  placeholder="Nuovo indirizzo email..."
+                  className="flex-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-[#FFFDF7]"
+                />
+                <button
+                  type="button"
+                  disabled={savingAuthUpdate || !newEmailValue.trim()}
+                  onClick={handleUpdateEmail}
+                  className="px-3.5 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold disabled:opacity-50 transition"
+                >
+                  Cambia
+                </button>
+              </div>
+            </div>
+            <div>
               <label className="text-xs font-extrabold uppercase text-[#6E5643]">Scegli Emoji Avatar</label>
               <div className="grid grid-cols-5 gap-2 mt-1 max-h-40 overflow-y-auto p-0.5">
                 {AVATARS.map((em) => (
@@ -3089,7 +3177,49 @@ export default function BananometroApp() {
           </div>
         </div>
       )}
-
+      
+      {/* MODAL: IMPOSTA NUOVA PASSWORD (DA LINK EMAIL) */}
+      {showNewPasswordModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleUpdatePassword}
+            className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-4"
+          >
+            <div className="flex justify-between items-center">
+              <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                Scegli Nuova Password 🔑
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowNewPasswordModal(false)}
+                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs font-bold text-[#6E5643]">
+              Inserisci la nuova password (almeno 6 caratteri) per blindare il tuo casco di banane:
+            </p>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={newPasswordValue}
+              onChange={(e) => setNewPasswordValue(e.target.value)}
+              placeholder="Nuova password..."
+              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7]"
+            />
+            <button
+              type="submit"
+              disabled={savingAuthUpdate}
+              className="w-full py-3 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 font-extrabold transition"
+              style={{ fontFamily: "'Fredoka', sans-serif" }}
+            >
+              {savingAuthUpdate ? 'Salvataggio...' : 'Salva Nuova Password ✅'}
+            </button>
+          </form>
+        </div>
+      )}
       {/* MODAL: CHECK-IN GIORNALIERO & MEDIA MESE */}
       {showDailyCheckin && (
         <DailyCheckinModal
