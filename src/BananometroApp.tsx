@@ -767,6 +767,129 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
 // ==========================================
 // SCHERMATA DI LOGIN / REGISTRAZIONE
 // ==========================================
+// ==========================================
+// BOX INSTALLAZIONE PWA (PER SCHERMATA ACCESSO)
+// ==========================================
+function PwaInstallCard() {
+  const [deferredPrompt, setDeferredPrompt] = useState(null)
+  const [isStandalone, setIsStandalone] = useState(false)
+  const [platform, setPlatform] = useState(() => {
+    if (typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)) {
+      return 'ios'
+    }
+    return 'android'
+  })
+
+  useEffect(() => {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true
+    setIsStandalone(standalone)
+
+    const handleBeforeInstall = (e) => {
+      e.preventDefault()
+      setDeferredPrompt(e)
+    }
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall)
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall)
+  }, [])
+
+  // Se è già aperta come App dalla schermata Home, nasconde il box
+  if (isStandalone) return null
+
+  const handleDirectInstall = async () => {
+    if (!deferredPrompt) return
+    deferredPrompt.prompt()
+    await deferredPrompt.userChoice
+    setDeferredPrompt(null)
+  }
+
+  return (
+    <div className="w-full bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[6px_6px_0px_#2C1E14] space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="w-9 h-9 rounded-2xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-center text-lg shrink-0">
+            📲
+          </span>
+          <div>
+            <h2 className="font-bold text-sm text-[#2C1E14] leading-tight" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+              Metti la Banana sulla Home! 🍌
+            </h2>
+            <p className="text-[11px] font-bold text-[#6E5643]">
+              Si installa in 5 secondi, zero App Store
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottone installazione diretta 1-tap (appare su Android/Chrome compatibili) */}
+      {deferredPrompt && (
+        <button
+          type="button"
+          onClick={handleDirectInstall}
+          className="w-full py-2.5 rounded-2xl bg-emerald-300 hover:bg-emerald-400 active:translate-y-0.5 border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] font-extrabold text-xs text-[#2C1E14] flex items-center justify-center gap-1.5 transition"
+          style={{ fontFamily: "'Fredoka', sans-serif" }}
+        >
+          Installa App ora in 1 tap 📲
+        </button>
+      )}
+
+      {/* Selettore iPhone / Android */}
+      <div className="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-2xl border-2 border-[#2C1E14]">
+        <button
+          type="button"
+          onClick={() => setPlatform('ios')}
+          className={`py-1.5 rounded-xl text-xs font-extrabold transition ${
+            platform === 'ios'
+              ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
+              : 'text-[#6E5643]'
+          }`}
+        >
+          🍎 iPhone (Safari)
+        </button>
+        <button
+          type="button"
+          onClick={() => setPlatform('android')}
+          className={`py-1.5 rounded-xl text-xs font-extrabold transition ${
+            platform === 'android'
+              ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
+              : 'text-[#6E5643]'
+          }`}
+        >
+          🤖 Android (Chrome)
+        </button>
+      </div>
+
+      {platform === 'ios' ? (
+        <div className="bg-white border-2 border-[#2C1E14] rounded-2xl p-3 shadow-[0_2px_0_#2C1E14] space-y-1.5 text-xs font-bold text-[#2C1E14]">
+          <p className="flex items-center gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">1</span>
+            <span>Apri questo link in <b>Safari</b> (non dentro WhatsApp).</span>
+          </p>
+          <p className="flex items-center gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">2</span>
+            <span>Premi <b>Condividi</b> <Share2 className="w-3.5 h-3.5 inline mx-0.5" /> in basso e poi <b>Aggiungi alla schermata Home</b>.</span>
+          </p>
+        </div>
+      ) : (
+        <div className="bg-white border-2 border-[#2C1E14] rounded-2xl p-3 shadow-[0_2px_0_#2C1E14] space-y-1.5 text-xs font-bold text-[#2C1E14]">
+          <p className="flex items-center gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">1</span>
+            <span>Apri questo link in <b>Chrome</b> (non dentro WhatsApp).</span>
+          </p>
+          <p className="flex items-center gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">2</span>
+            <span>Premi il <b>Menu (⋮)</b> in alto a destra e tocca <b>Installa app</b> (o <i>Aggiungi a schermata Home</i>).</span>
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ==========================================
+// SCHERMATA DI LOGIN / REGISTRAZIONE
+// ==========================================
 function AuthScreen() {
   const [selectedMode, setSelectedMode] = useState(
     () => localStorage.getItem('bananometro_selected_mode') || 'normal'
@@ -832,153 +955,158 @@ function AuthScreen() {
 
   return (
     <div
-      className="min-h-screen bg-[#FFF9EB] flex items-center justify-center p-4"
+      className="min-h-screen bg-[#FFF9EB] flex items-center justify-center p-4 py-8"
       style={{
         fontFamily: "'Nunito', sans-serif",
         backgroundImage: 'radial-gradient(#E8DCC4 1.2px, transparent 1.2px)',
         backgroundSize: '20px 20px',
       }}
     >
-      <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-6 shadow-[6px_6px_0px_#2C1E14]">
-        <div className="flex flex-col items-center text-center mb-4">
-          <BananaMascot mood={isScout ? 'zen' : 'smug'} mode={selectedMode} size={96} />
-          <h1 className="text-3xl font-bold text-[#2C1E14] mt-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-            Bananometro
-          </h1>
-          <p className="text-xs font-bold text-[#6E5643] mt-1">
-            {isScout
-              ? 'Co.Ca., Staff & Cambuse: quante banane hai? 🍌'
-              : 'Lavoro, Amici & Casa: quante banane ti restano? 🍌'}
-          </p>
-        </div>
-
-        <div className="mb-4">
-          <p className="text-[11px] font-extrabold uppercase text-center text-[#6E5643] mb-1.5">
-            Come vuoi usare Bananometro?
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleSelectAppMode('normal')}
-              className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 transition ${
-                !isScout
-                  ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
-                  : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80 hover:opacity-100'
-              }`}
-            >
-              <p className="text-xs font-black text-[#2C1E14]">😎 Persone Normali</p>
-              <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
-                Lavoro, gruppi di amici, casa & zero sbatti
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectAppMode('scout')}
-              className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 transition ${
-                isScout
-                  ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
-                  : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80 hover:opacity-100'
-              }`}
-            >
-              <p className="text-xs font-black text-[#2C1E14]">⚜️ Modalità Scout</p>
-              <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
-                Co.Ca., Staff, cambuse e fazzolettone
-              </p>
-            </button>
+      <div className="w-full max-w-md space-y-4">
+        <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-6 shadow-[6px_6px_0px_#2C1E14]">
+          <div className="flex flex-col items-center text-center mb-4">
+            <BananaMascot mood={isScout ? 'zen' : 'smug'} mode={selectedMode} size={96} />
+            <h1 className="text-3xl font-bold text-[#2C1E14] mt-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+              Bananometro
+            </h1>
+            <p className="text-xs font-bold text-[#6E5643] mt-1">
+              {isScout
+                ? 'Co.Ca., Staff & Cambuse: quante banane hai? 🍌'
+                : 'Lavoro, Amici & Casa: quante banane ti restano? 🍌'}
+            </p>
           </div>
-        </div>
 
-        <div className="grid grid-cols-3 gap-1.5 bg-[#F6EFE0] p-1.5 rounded-2xl border-2 border-[#2C1E14] mb-4">
-          {[
-            { id: 'login', label: 'Accedi' },
-            { id: 'signup', label: isScout ? 'Nuovo Capo' : 'Registrati' },
-            { id: 'magic', label: 'Magic Link' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => { setMode(tab.id); setError(null); setMessage(null) }}
-              className={`py-2 rounded-xl text-xs font-extrabold transition ${
-                mode === tab.id
-                  ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
-                  : 'text-[#6E5643]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+          <div className="mb-4">
+            <p className="text-[11px] font-extrabold uppercase text-center text-[#6E5643] mb-1.5">
+              Come vuoi usare Bananometro?
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleSelectAppMode('normal')}
+                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 transition ${
+                  !isScout
+                    ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
+                    : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80 hover:opacity-100'
+                }`}
+              >
+                <p className="text-xs font-black text-[#2C1E14]">😎 Persone Normali</p>
+                <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
+                  Lavoro, gruppi di amici, casa & zero sbatti
+                </p>
+              </button>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          {mode === 'signup' && (
+              <button
+                type="button"
+                onClick={() => handleSelectAppMode('scout')}
+                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 transition ${
+                  isScout
+                    ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
+                    : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80 hover:opacity-100'
+                }`}
+              >
+                <p className="text-xs font-black text-[#2C1E14]">⚜️ Modalità Scout</p>
+                <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
+                  Co.Ca., Staff, cambuse e fazzolettone
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5 bg-[#F6EFE0] p-1.5 rounded-2xl border-2 border-[#2C1E14] mb-4">
+            {[
+              { id: 'login', label: 'Accedi' },
+              { id: 'signup', label: isScout ? 'Nuovo Capo' : 'Registrati' },
+              { id: 'magic', label: 'Magic Link' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => { setMode(tab.id); setError(null); setMessage(null) }}
+                className={`py-2 rounded-xl text-xs font-extrabold transition ${
+                  mode === tab.id
+                    ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
+                    : 'text-[#6E5643]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {mode === 'signup' && (
+              <div>
+                <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">
+                  {isScout ? 'Nome / Soprannome Scout' : 'Come ti chiami?'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder={isScout ? 'Es. Akela, Luca, Lupo...' : 'Es. Luca, Giulia, Il Boss...'}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+            )}
+
             <div>
-              <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">
-                {isScout ? 'Nome / Soprannome Scout' : 'Come ti chiami?'}
-              </label>
+              <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">Email</label>
               <input
-                type="text"
+                type="email"
                 required
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder={isScout ? 'Es. Akela, Luca, Lupo...' : 'Es. Luca, Giulia, Il Boss...'}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={isScout ? 'capo@gruppo.it' : 'nome@email.it'}
                 className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
               />
             </div>
-          )}
 
-          <div>
-            <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={isScout ? 'capo@gruppo.it' : 'nome@email.it'}
-              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
-            />
-          </div>
+            {mode !== 'magic' && (
+              <div>
+                <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">Password</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Almeno 6 caratteri"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+            )}
 
-          {mode !== 'magic' && (
-            <div>
-              <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Almeno 6 caratteri"
-                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-            </div>
-          )}
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-rose-950 text-xs font-extrabold">
+                {error}
+              </div>
+            )}
+            {message && (
+              <div className="p-3 rounded-xl bg-emerald-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-emerald-950 text-xs font-extrabold">
+                {message}
+              </div>
+            )}
 
-          {error && (
-            <div className="p-3 rounded-xl bg-rose-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-rose-950 text-xs font-extrabold">
-              {error}
-            </div>
-          )}
-          {message && (
-            <div className="p-3 rounded-xl bg-emerald-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-emerald-950 text-xs font-extrabold">
-              {message}
-            </div>
-          )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-2xl bg-[#FFD43B] hover:bg-[#FCC419] active:translate-y-0.5 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-[#2C1E14] flex items-center justify-center gap-2 transition disabled:opacity-60"
+              style={{ fontFamily: "'Fredoka', sans-serif" }}
+            >
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {mode === 'login'
+                ? 'Entra nel Casco 🍌'
+                : mode === 'signup'
+                  ? 'Prendi le mie Banane 🍌'
+                  : 'Invia Magic Link ✨'}
+            </button>
+          </form>
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-2xl bg-[#FFD43B] hover:bg-[#FCC419] active:translate-y-0.5 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-[#2C1E14] flex items-center justify-center gap-2 transition disabled:opacity-60"
-            style={{ fontFamily: "'Fredoka', sans-serif" }}
-          >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {mode === 'login'
-              ? 'Entra nel Casco 🍌'
-              : mode === 'signup'
-                ? 'Prendi le mie Banane 🍌'
-                : 'Invia Magic Link ✨'}
-          </button>
-        </form>
+        {/* Riquadro guida installazione App su Home (iPhone / Android) */}
+        <PwaInstallCard />
       </div>
     </div>
   )
