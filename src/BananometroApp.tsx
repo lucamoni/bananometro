@@ -10,7 +10,7 @@ import { supabase } from './supabaseClient'
 
 // ==========================================
 // COSTANTI, EMOJI & TIPS PER AMBIENTE
-// =========================================
+// ==========================================
 const AVATARS_SCOUT = [
   '🍌', '⚜️', '🏕️', '⛺', '🔥', '🧭', '🥾', '🎒', '🗺️', '🔦',
   '🐺', '🐻', '🐆', '🐍', '🐘', '🐒', '🦊', '🦉', '🦅', '🦝',
@@ -1168,6 +1168,7 @@ function AuthScreen() {
     </div>
   )
 }
+
 // ==========================================
 // SCHERMATA DEDICATA: REIMPOSTA PASSWORD
 // ==========================================
@@ -1352,11 +1353,7 @@ export default function BananometroApp() {
   const [showGuide, setShowGuide] = useState(false)
   const [showDailyCheckin, setShowDailyCheckin] = useState(false)
 
-  const [newPasswordValue, setNewPasswordValue] = useState('')
-  const [showNewPassword, setShowNewPassword] = useState(false)
-  const [newEmailValue, setNewEmailValue] = useState('')
-  const [savingAuthUpdate, setSavingAuthUpdate] = useState(false)
-
+  // Recupero password e aggiornamento email
   const [isRecoveryFlow, setIsRecoveryFlow] = useState(() => {
     if (typeof window === 'undefined') return false
     const fullUrl = window.location.search + window.location.hash
@@ -1572,15 +1569,7 @@ export default function BananometroApp() {
   }, [session, profile, todayCheckin, todayStr, sendScoutNotification])
 
   useEffect(() => {
-    if (!session?.user) return
-    if (isRecoveryFlow) {
-      setShowNewPasswordModal(true)
-      if (window.location.search.includes('recovery=1')) {
-        window.history.replaceState({}, '', window.location.pathname)
-      }
-      return
-    }
-    if (loadingData || !profile || showNewPasswordModal) return
+    if (!session?.user || isRecoveryFlow || loadingData || !profile) return
     const seenGuide = localStorage.getItem('bananometro_guide_seen')
     if (!seenGuide) {
       setShowGuide(true)
@@ -1590,7 +1579,7 @@ export default function BananometroApp() {
     if (!todayCheckin && !skippedToday) {
       setShowDailyCheckin(true)
     }
-  }, [session, isRecoveryFlow, loadingData, profile, todayCheckin, todayStr, showNewPasswordModal])
+  }, [session, isRecoveryFlow, loadingData, profile, todayCheckin, todayStr])
 
   const closeGuide = () => {
     localStorage.setItem('bananometro_guide_seen', 'true')
@@ -1625,7 +1614,6 @@ export default function BananometroApp() {
       setAuthReady(true)
       if (event === 'PASSWORD_RECOVERY') {
         setIsRecoveryFlow(true)
-        setShowNewPasswordModal(true)
       }
     })
     return () => subscription.unsubscribe()
@@ -3369,64 +3357,6 @@ export default function BananometroApp() {
               <LogOut className="w-4 h-4" /> Esci dall'account
             </button>
           </div>
-        </div>
-      )}
-
-      {/* MODAL: IMPOSTA NUOVA PASSWORD (DA LINK EMAIL) */}
-      {showNewPasswordModal && (
-        <div className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4">
-          <form
-            onSubmit={handleUpdatePassword}
-            className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3.5"
-          >
-            <div className="flex justify-between items-center">
-              <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                Scegli Nuova Password 🔑
-              </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsRecoveryFlow(false)
-                  setShowNewPasswordModal(false)
-                }}
-                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] touch-manipulation"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs font-bold text-[#6E5643]">
-              Inserisci la nuova password (almeno 6 caratteri) per blindare il tuo casco di banane:
-            </p>
-            <div className="relative">
-              <input
-                type={showNewPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                value={newPasswordValue}
-                onChange={(e) => setNewPasswordValue(e.target.value)}
-                placeholder="Nuova password..."
-                className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword((prev) => !prev)}
-                className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] touch-manipulation transition ${
-                  showNewPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
-                }`}
-                title={showNewPassword ? 'Nascondi password' : 'Mostra password'}
-              >
-                {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            <button
-              type="submit"
-              disabled={savingAuthUpdate}
-              className="w-full py-3 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-base transition"
-              style={{ fontFamily: "'Fredoka', sans-serif" }}
-            >
-              {savingAuthUpdate ? 'Salvataggio...' : 'Salva Nuova Password ✅'}
-            </button>
-          </form>
         </div>
       )}
 
