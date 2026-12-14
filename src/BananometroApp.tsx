@@ -2855,27 +2855,36 @@ export default function BananometroApp() {
                 />
               </div>
 
-              <div className="pt-2.5 border-t-2 border-dashed border-[#E8DCC4] flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-xs font-extrabold">🔔 Promemoria Check-in</p>
-                  <p className="text-[11px] font-bold text-[#6E5643]">Avviso quotidiano alle:</p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="time"
-                    value={profile.daily_notif_time || '08:30'}
-                    onChange={(e) => updateProfileField({ daily_notif_time: e.target.value })}
-                    className="px-2.5 py-1.5 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-[#FFFDF7]"
-                  />
-                  <button
-                    type="button"
-                    onClick={enableNotifications}
-                    className="px-3 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
-                  >
-                    {notifPermission === 'granted' ? 'Test' : 'Attiva'}
-                  </button>
-                </div>
-              </div>
+              <div className="pt-2.5 border-t-2 border-dashed border-[#E8DCC4] space-y-2">
+             <div className="flex flex-wrap items-center justify-between gap-2">
+               <div>
+                 <p className="text-xs font-extrabold">🔔 Promemoria Check-in</p>
+                 <p className="text-[11px] font-bold text-[#6E5643]">Avviso quotidiano alle:</p>
+               </div>
+               <div className="flex items-center gap-1.5">
+                 <input
+                   type="time"
+                   value={profile.daily_notif_time || '08:30'}
+                   onChange={(e) => updateProfileField({ daily_notif_time: e.target.value })}
+                   className="px-2.5 py-1.5 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-[#FFFDF7]"
+                 />
+                 <button
+                   type="button"
+                   onClick={enableNotifications}
+                   className="px-3 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
+                 >
+                   {notifPermission === 'granted' ? 'Test' : 'Attiva'}
+                 </button>
+               </div>
+             </div>
+             <button
+               type="button"
+               onClick={downloadDailyCalendarReminder}
+               className="w-full py-2 px-3 rounded-xl bg-[#FFF9DB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold text-[#2C1E14] transition"
+             >
+               📅 Aggiungi al Calendario iPhone (suona anche ad app chiusa)
+             </button>
+           </div>
             </section>
 
             {/* SCUDO PRIVACY */}
