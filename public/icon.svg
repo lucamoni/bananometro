@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 140 140">
+  
+  <rect width="140" height="140" rx="30" fill="#FFF9EB" />
+  <rect x="6" y="6" width="128" height="128" rx="25" fill="#FFD43B" stroke="#2C1E14" stroke-width="5" />
+  <circle cx="70" cy="70" r="54" fill="#FFFDF7" stroke="#2C1E14" stroke-width="4" />
+
+  
+  <path d="M77 20 C81 11, 88 10, 92 15 C94 18, 90 23, 85 24" fill="#8D6E63" stroke="#2C1E14" stroke-width="3.5" stroke-linecap="round" />
+
+  
+  <path d="M78 20 C42 30, 34 74, 52 108 C60 120, 78 122, 88 112 C96 102, 92 78, 88 60 C86 44, 90 32, 86 24 Z" fill="#FFE066" stroke="#2C1E14" stroke-width="4.5" stroke-linejoin="round" />
+  
+  <path d="M51 86 C46 66, 51 44, 70 30" fill="none" stroke="#FFF9DB" stroke-width="4" stroke-linecap="round" />
+
+  
+  <g>
+    
+    <path d="M62 91 L46 114 L60 112 L67 93 Z" fill="#374151" stroke="#2C1E14" stroke-width="3.5" stroke-linejoin="round" />
+    <path d="M50 110 L59 109" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round" />
+    
+    <path d="M69 91 L86 114 L71 117 L64 93 Z" fill="#4B5563" stroke="#2C1E14" stroke-width="3.5" stroke-linejoin="round" />
+    <path d="M73 113 L82 111" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round" />
+    
+    <path d="M37 77 Q66 91 96 76 C100 76 100 88 94 89 Q66 103 38 89 C33 87 33 77 37 77 Z" fill="#4B5563" stroke="#2C1E14" stroke-width="3.8" stroke-linejoin="round" />
+    
+    <path d="M40 85 Q66 98 93 85" fill="none" stroke="#1E3A8A" stroke-width="3.2" stroke-linecap="round" />
+    
+    <rect x="59" y="84" width="15" height="12" rx="4" fill="#B07D56" stroke="#2C1E14" stroke-width="3.2" />
+    <path d="M62 88 L71 88 M62 92 L71 92" stroke="#2C1E14" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+
+  
+  <ellipse cx="55" cy="54" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2C1E14" stroke-width="3" />
+  <circle cx="56" cy="55" r="3" fill="#2C1E14" />
+  <circle cx="57.5" cy="53" r="1.2" fill="#FFFFFF" />
+  <ellipse cx="75" cy="54" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2C1E14" stroke-width="3" />
+  <circle cx="76" cy="55" r="3" fill="#2C1E14" />
+  <circle cx="77.5" cy="53" r="1.2" fill="#FFFFFF" />
+  <circle cx="46" cy="63" r="3.5" fill="#FFA8A8" />
+  <circle cx="84" cy="63" r="3.5" fill="#FFA8A8" />
+  <path d="M58 65 Q65 73 72 65" fill="none" stroke="#2C1E14" stroke-width="3.4" stroke-linecap="round" />
+</svg>
