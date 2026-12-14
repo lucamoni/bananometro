@@ -1575,21 +1575,14 @@ export default function BananometroApp() {
       'END:VCALENDAR',
     ].join('\r\n')
 
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'checkin-bananometro.ics'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-    showToast('Promemoria Calendario pronto! 📅🔔')
+    const dataUri = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsContent)}`
+    window.open(dataUri, '_blank')
+    showToast('Apri e salva l’evento nel Calendario! 📅🔔')
   }
 
   const enableNotifications = async () => {
     if (typeof Notification === 'undefined') {
-      showToast('Il tuo browser non supporta le notifiche 😅')
+      showToast('Su iPhone aggiungi prima l’app alla Home per le notifiche 📲')
       return
     }
     const perm = await Notification.requestPermission()
@@ -1602,12 +1595,12 @@ export default function BananometroApp() {
       setBananaReaction('party', 'Notifiche attive! Ogni giorno ti ricorderò il check-in banane 🔔😏')
       showToast('Notifiche attivate! 🔔')
     } else {
-      showToast('Notifiche bloccate dal browser')
+      showToast('Notifiche bloccate nelle impostazioni del telefono')
     }
   }
 
   useEffect(() => {
-    if (!session?.user || !profile || todayCheckin) return
+    if (!session?.user || !profile) return
     const checkReminder = () => {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
       const notifTime = profile.daily_notif_time || '08:30'
@@ -1619,13 +1612,17 @@ export default function BananometroApp() {
       if (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm)) {
         localStorage.setItem(notifKey, 'true')
         sendScoutNotification(
-          '🍌 Buongiorno! Quante banane hai oggi?',
-          'Tocca qui per fare il check-in in 2 secondi e aggiornare la tua media del mese!'
+          todayCheckin
+            ? '🍌 Promemoria Bananometro!'
+            : '🍌 Buongiorno! Quante banane hai oggi?',
+          todayCheckin
+            ? `Hai dichiarato ${todayCheckin.bananas_today}🍌 oggi. Controlla il tuo casco!`
+            : 'Tocca qui per fare il check-in in 2 secondi e aggiornare la tua media del mese!'
         )
       }
     }
     checkReminder()
-    const timer = setInterval(checkReminder, 15000)
+    const timer = setInterval(checkReminder, 10000)
     const onVisible = () => {
       if (document.visibilityState === 'visible') checkReminder()
     }
@@ -2805,24 +2802,29 @@ export default function BananometroApp() {
                   placeholder="Sclero personalizzato..."
                   className="w-full px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
                 />
-                <div className="grid grid-cols-[108px_minmax(0,1fr)] gap-2 items-center">
-               <select
-                 value={customLoadBananas}
-                 onChange={(e) => setCustomLoadBananas(Number(e.target.value))}
-                 className="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-white"
-               >
-                 {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
-                   <option key={n} value={n}>-{n} 🍌</option>
-                 ))}
-               </select>
-               <input
-                 type="date"
-                 value={customLoadExpires}
-                 onChange={(e) => setCustomLoadExpires(e.target.value)}
-                 aria-label="Data di scadenza"
-                 className="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
-               />
-             </div>
+                <div className="grid grid-cols-[102px_minmax(0,1fr)] gap-2 items-end">
+                  <div>
+                    <label className="block text-[10px] font-extrabold text-rose-900 mb-0.5">Banane</label>
+                    <select
+                      value={customLoadBananas}
+                      onChange={(e) => setCustomLoadBananas(Number(e.target.value))}
+                      className="block w-full max-w-full min-w-0 h-[42px] box-border px-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-white"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
+                        <option key={n} value={n}>-{n} 🍌</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-[10px] font-extrabold text-rose-900 mb-0.5">Scadenza (opz.)</label>
+                    <input
+                      type="date"
+                      value={customLoadExpires}
+                      onChange={(e) => setCustomLoadExpires(e.target.value)}
+                      className="appearance-none block w-full max-w-full min-w-0 h-[42px] box-border px-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
+                    />
+                  </div>
+                </div>
                 <button
                   onClick={() => {
                     addScleroArea(customLoadLabel, customLoadBananas, customLoadExpires)
@@ -2856,35 +2858,35 @@ export default function BananometroApp() {
               </div>
 
               <div className="pt-2.5 border-t-2 border-dashed border-[#E8DCC4] space-y-2">
-             <div className="flex flex-wrap items-center justify-between gap-2">
-               <div>
-                 <p className="text-xs font-extrabold">🔔 Promemoria Check-in</p>
-                 <p className="text-[11px] font-bold text-[#6E5643]">Avviso quotidiano alle:</p>
-               </div>
-               <div className="flex items-center gap-1.5">
-                 <input
-                   type="time"
-                   value={profile.daily_notif_time || '08:30'}
-                   onChange={(e) => updateProfileField({ daily_notif_time: e.target.value })}
-                   className="px-2.5 py-1.5 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-[#FFFDF7]"
-                 />
-                 <button
-                   type="button"
-                   onClick={enableNotifications}
-                   className="px-3 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
-                 >
-                   {notifPermission === 'granted' ? 'Test' : 'Attiva'}
-                 </button>
-               </div>
-             </div>
-             <button
-               type="button"
-               onClick={downloadDailyCalendarReminder}
-               className="w-full py-2 px-3 rounded-xl bg-[#FFF9DB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold text-[#2C1E14] transition"
-             >
-               📅 Aggiungi al Calendario iPhone (suona anche ad app chiusa)
-             </button>
-           </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-extrabold">🔔 Promemoria Check-in</p>
+                    <p className="text-[11px] font-bold text-[#6E5643]">Avviso quotidiano alle:</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="time"
+                      value={profile.daily_notif_time || '08:30'}
+                      onChange={(e) => updateProfileField({ daily_notif_time: e.target.value })}
+                      className="px-2.5 py-1.5 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-[#FFFDF7]"
+                    />
+                    <button
+                      type="button"
+                      onClick={enableNotifications}
+                      className="px-3 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
+                    >
+                      {notifPermission === 'granted' ? 'Test' : 'Attiva'}
+                    </button>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={downloadDailyCalendarReminder}
+                  className="w-full py-2 px-3 rounded-xl bg-[#FFF9DB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold text-[#2C1E14] transition"
+                >
+                  📅 Aggiungi al Calendario iPhone (suona anche ad app chiusa)
+                </button>
+              </div>
             </section>
 
             {/* SCUDO PRIVACY */}
@@ -3094,18 +3096,18 @@ export default function BananometroApp() {
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-           <input
-             type="date"
-             value={taskForm.due_date}
-             onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })}
-             aria-label="Data di scadenza"
-             className="block w-full max-w-full min-w-0 box-border px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
-           />
-           <select
-             value={taskForm.assignee_id}
-             onChange={(e) => setTaskForm({ ...taskForm, assignee_id: e.target.value })}
-             className="block w-full max-w-full min-w-0 box-border px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
-           >
+              <input
+                type="date"
+                value={taskForm.due_date}
+                onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })}
+                aria-label="Data di scadenza"
+                className="appearance-none block w-full max-w-full min-w-0 h-[42px] box-border px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
+              />
+              <select
+                value={taskForm.assignee_id}
+                onChange={(e) => setTaskForm({ ...taskForm, assignee_id: e.target.value })}
+                className="block w-full max-w-full min-w-0 h-[42px] box-border px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
+              >
                 <option value="">❓ Orfano</option>
                 <option value={session.user.id}>🙋 A me ({profile?.display_name})</option>
                 {envMembers
