@@ -2739,23 +2739,24 @@ export default function BananometroApp() {
                   placeholder="Sclero personalizzato..."
                   className="w-full px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
                 />
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={customLoadBananas}
-                    onChange={(e) => setCustomLoadBananas(Number(e.target.value))}
-                    className="w-full min-w-0 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-white"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
-                      <option key={n} value={n}>-{n} 🍌</option>
-                    ))}
-                  </select>
-                  <input
-                    type="date"
-                    value={customLoadExpires}
-                    onChange={(e) => setCustomLoadExpires(e.target.value)}
-                    className="w-full min-w-0 px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
-                  />
-                </div>
+                <div className="grid grid-cols-[108px_minmax(0,1fr)] gap-2 items-center">
+               <select
+                 value={customLoadBananas}
+                 onChange={(e) => setCustomLoadBananas(Number(e.target.value))}
+                 className="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-white"
+               >
+                 {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
+                   <option key={n} value={n}>-{n} 🍌</option>
+                 ))}
+               </select>
+               <input
+                 type="date"
+                 value={customLoadExpires}
+                 onChange={(e) => setCustomLoadExpires(e.target.value)}
+                 aria-label="Data di scadenza"
+                 className="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
+               />
+             </div>
                 <button
                   onClick={() => {
                     addScleroArea(customLoadLabel, customLoadBananas, customLoadExpires)
@@ -3017,18 +3018,19 @@ export default function BananometroApp() {
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="date"
-                value={taskForm.due_date}
-                onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })}
-                className="w-full min-w-0 px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
-              />
-              <select
-                value={taskForm.assignee_id}
-                onChange={(e) => setTaskForm({ ...taskForm, assignee_id: e.target.value })}
-                className="w-full min-w-0 px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
-              >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+           <input
+             type="date"
+             value={taskForm.due_date}
+             onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })}
+             aria-label="Data di scadenza"
+             className="block w-full max-w-full min-w-0 box-border px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
+           />
+           <select
+             value={taskForm.assignee_id}
+             onChange={(e) => setTaskForm({ ...taskForm, assignee_id: e.target.value })}
+             className="block w-full max-w-full min-w-0 box-border px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
+           >
                 <option value="">❓ Orfano</option>
                 <option value={session.user.id}>🙋 A me ({profile?.display_name})</option>
                 {envMembers
