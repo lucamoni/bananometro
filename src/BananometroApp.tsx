@@ -596,7 +596,7 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
         },
         {
           emoji: '➖',
-          head: 'Scleri e Impegni te le prendono',
+          head: 'Scleri e Impegni consumano banane',
           body: 'Ogni Area dello Sclero e ogni impegno scala banane (-1🍌 fino a -7🍌). Se arrivi a 0 o sotto, sei "A Secco 💀"!',
         },
         {
@@ -628,17 +628,18 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
             ? 'Nella tab Impegni puoi vedere TUTTI i tuoi impegni insieme oppure filtrarli per Co.Ca., Staff o Altro!'
             : 'Nella tab Impegni puoi vedere TUTTI i tuoi impegni insieme oppure filtrarli per Lavoro, Amici o Casa!',
         },
+        {
+          emoji: '🛡️',
+          head: 'Scudo Privacy su Vita Mia',
+          body: 'Con lo Scudo attivo nessuno vede i motivi privati dei tuoi scleri personali, ma solo quante banane ti restano.',
+        },
         ...(hasBothEnvs
           ? [{
               emoji: '🔄',
               head: 'Due Ambienti 100% Separati',
               body: 'Hai attivi sia l’Ambiente Scout sia Amici & Lavoro: passi da uno all’altro in alto senza mai mescolare i due mondi.',
             }]
-          : [{
-              emoji: '🛡️',
-              head: 'Scudo Privacy su Vita Mia',
-              body: 'Con lo Scudo attivo nessuno vede i motivi privati dei tuoi scleri personali.',
-            }]),
+          : []),
       ],
     },
     {
@@ -649,7 +650,7 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
       cards: [
         {
           emoji: '🤯',
-          head: 'Aree dello Sclero (-🍌) & Momenti Chill (aumentano le 🍌)',
+          head: 'Aree dello Sclero (consumano 🍌) & Momenti Tranquilli (aumentano le 🍌)',
           body: 'Segna esami, lavoro o traslochi per scalare banane, oppure clicca i Momenti Tranquilli per ricaricarti.',
         },
         {
@@ -659,8 +660,10 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
         },
         {
           emoji: '🏆',
-          head: 'Trofeo Banana d\'Oro',
-          body: 'Nella quarta tab confronti le banane rimaste al gruppo e vedi chi ha completato più cose.',
+          head: isScout ? 'Tab Co.Ca. / Gruppo & Banana d\'Oro' : 'Tab Gruppo & Banana d\'Oro',
+          body: isScout
+            ? 'Confronta le banane rimaste ai capi del gruppo e scopri chi vince il trofeo Banana d\'Oro per impegni completati.'
+            : 'Confronta le banane rimaste ai membri del gruppo e scopri chi vince il trofeo Banana d\'Oro per cose completate.',
         },
       ],
     },
@@ -1433,7 +1436,7 @@ export default function BananometroApp() {
       setSession(session)
       setAuthReady(true)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session)
       setAuthReady(true)
       if (event === 'PASSWORD_RECOVERY') {
@@ -1588,23 +1591,34 @@ export default function BananometroApp() {
   // ==========================================
   // AZIONI SUPABASE
   // ==========================================
-  const handleSaveDailyCheckin = async (bananasToday, mood) => {
+  const syncTodayBananas = async (nextBananas, customMood = null) => {
     if (!session?.user || !profile) return
     const uid = session.user.id
-    const energy = bananasToday <= 11 ? 'low' : bananasToday >= 26 ? 'high' : 'normal'
+    const clamped = Math.max(0, Math.min(40, Number(nextBananas)))
+    const mood = customMood || getMoodForBananas(clamped)
+    const energy = clamped <= 11 ? 'low' : clamped >= 26 ? 'high' : 'normal'
+
+    setProfile((prev) => (prev ? { ...prev, weekly_capacity: clamped, energy_level: energy } : prev))
+    setDailyCheckins((prev) => {
+      const others = prev.filter((c) => c.checkin_date !== todayStr)
+      return [{ user_id: uid, checkin_date: todayStr, bananas_today: clamped, mood }, ...others]
+    })
 
     await Promise.all([
       supabase.from('daily_checkins').upsert(
-        { user_id: uid, checkin_date: todayStr, bananas_today: bananasToday, mood },
+        { user_id: uid, checkin_date: todayStr, bananas_today: clamped, mood },
         { onConflict: 'user_id,checkin_date' }
       ),
-      supabase.from('profiles').update({ weekly_capacity: bananasToday, energy_level: energy }).eq('id', uid),
+      supabase.from('profiles').update({ weekly_capacity: clamped, energy_level: energy }).eq('id', uid),
     ])
 
+    if (activeStaffId) await fetchActiveSpaceOverview(activeStaffId)
+  }
+
+  const handleSaveDailyCheckin = async (bananasToday, mood) => {
+    await syncTodayBananas(bananasToday, mood)
     localStorage.setItem(`bananometro_checkin_prompt_${todayStr}`, 'true')
     setShowDailyCheckin(false)
-    await fetchAllData()
-    if (activeStaffId) await fetchActiveSpaceOverview(activeStaffId)
     setBananaReaction(mood, `Check-in salvato: oggi hai ${bananasToday}🍌 nel casco! Vediamo di farle durare 😏`)
     showToast(`Check-in di oggi salvato: ${bananasToday} 🍌!`)
   }
@@ -1654,8 +1668,8 @@ export default function BananometroApp() {
 
   const applyChillMoment = async (moment) => {
     if (!profile) return
-    const nextCap = Math.min(40, profile.weekly_capacity + moment.bonus)
-    await updateProfileField({ weekly_capacity: nextCap })
+    const nextCap = Math.min(40, myStats.effCap + moment.bonus)
+    await syncTodayBananas(nextCap, 'zen')
     triggerConfetti([moment.emoji, '🍌', '✨', '🌴', '🧘', moment.emoji, '💛', '🍌', '✨', '😌'])
     setBananaReaction('zen', `${moment.emoji} ${moment.label}! Ricaricate +${moment.bonus}🍌 di voglia di vivere!`)
     showToast(`+${moment.bonus} 🍌 ricaricate! ${moment.emoji}`)
@@ -2409,54 +2423,55 @@ export default function BananometroApp() {
         {/* ================= TAB 3: VITA MIA ================= */}
         {activeTab === 'vitamia' && profile && (
           <div className="space-y-4">
-            <section className="bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] flex items-center justify-between gap-3">
-              <div>
+            {/* SCHEDA UNICA: BANANE DI OGGI + MEDIA MESE */}
+            <section className="bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] space-y-3">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="font-bold text-base flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                  <Sun className="w-4 h-4 text-amber-600" /> Check-in & Media Mese
+                  <Sun className="w-4 h-4 text-amber-600" /> Le tue Banane di Oggi
                 </h3>
-                <p className="text-xs font-bold text-[#6E5643] mt-0.5">
-                  {todayCheckin
-                    ? `Oggi hai dichiarato ${todayCheckin.bananas_today}🍌`
-                    : 'Non hai ancora segnato le banane di oggi!'}
-                  {monthlyAverage ? ` • Media: ${monthlyAverage}🍌` : ''}
-                </p>
+                {monthlyAverage && (
+                  <span
+                    className="px-2.5 py-0.5 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-xs font-black"
+                    style={{ fontFamily: "'Fredoka', sans-serif" }}
+                  >
+                    📊 Media: {monthlyAverage}🍌
+                  </span>
+                )}
               </div>
-              <button
-                onClick={() => setShowDailyCheckin(true)}
-                className="px-3.5 py-2 rounded-2xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-xs shrink-0 transition"
-              >
-                {todayCheckin ? 'Aggiorna' : 'Fai ora 🍌'}
-              </button>
-            </section>
 
-            {/* ENERGIA */}
-            <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14]">
-              <h3 className="font-bold text-base mb-1" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                1. Quanta voglia/energia hai oggi? ⚡
-              </h3>
-              <p className="text-xs font-bold text-[#6E5643] mb-3">
-                Parti con <b>{myStats.effCap} 🍌</b> totali (te ne restano <b>{myStats.remaining} 🍌</b>).
+              <p className="text-xs font-bold text-[#6E5643]">
+                Parti con <b className="text-[#2C1E14]">{myStats.effCap} 🍌</b> oggi (te ne restano{' '}
+                <b className="text-[#2C1E14]">{myStats.remaining} 🍌</b> dopo vita e impegni).
               </p>
-              <div className="grid grid-cols-3 gap-2">
-                {Object.entries(ENERGY_MOD).map(([key, cfg]) => {
-                  const Icon = cfg.icon
-                  const selected = profile.energy_level === key
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => updateProfileField({ energy_level: key })}
-                      className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-center active:translate-y-0.5 transition ${
-                        selected
-                          ? `${cfg.color} shadow-[0_3px_0_#2C1E14] -translate-y-0.5`
-                          : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14]'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5 mx-auto mb-1" />
-                      <p className="text-xs font-extrabold leading-tight">{cfg.label}</p>
-                      <p className="text-[10px] font-bold opacity-80 mt-0.5">{cfg.desc}</p>
-                    </button>
-                  )
-                })}
+
+              <div className="flex items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => syncTodayBananas(myStats.effCap - 1)}
+                    className="w-9 h-9 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-black text-lg transition"
+                  >
+                    -
+                  </button>
+                  <span className="text-2xl font-black min-w-[74px] text-center" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                    {myStats.effCap} 🍌
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => syncTodayBananas(myStats.effCap + 1)}
+                    className="w-9 h-9 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-black text-lg transition"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowDailyCheckin(true)}
+                  className="px-3.5 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-xs transition"
+                >
+                  Preset / Storico 📅
+                </button>
               </div>
             </section>
 
@@ -2467,7 +2482,7 @@ export default function BananometroApp() {
                   <Sparkles className="w-4 h-4 text-emerald-700" /> Momenti Tranquilli (aumentano le 🍌)
                 </h3>
                 <button
-                  onClick={() => updateProfileField({ weekly_capacity: 18 })}
+                  onClick={() => syncTodayBananas(18)}
                   className="text-[11px] font-extrabold underline text-emerald-900"
                 >
                   Reset base (18🍌)
@@ -2488,11 +2503,10 @@ export default function BananometroApp() {
                 ))}
               </div>
             </section>
-
             {/* AREE DELLO SCLERO (-🍌) */}
             <section className="bg-rose-50 border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] space-y-3">
               <h3 className="font-bold text-base" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                🤯 Aree dello Sclero (ti consumano🍌)
+                🤯 Aree dello Sclero (ti consumano 🍌)
               </h3>
 
               {activePersonalLoads.length > 0 && (
@@ -2573,15 +2587,15 @@ export default function BananometroApp() {
                 <div className="flex justify-between text-xs font-extrabold mb-1">
                   <span>🍌 Banane Totali di Partenza</span>
                   <span className="text-sm font-black" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                    {profile.weekly_capacity} 🍌
+                    {myStats.effCap} 🍌
                   </span>
                 </div>
                 <input
                   type="range"
-                  min="8"
+                  min="0"
                   max="40"
-                  value={profile.weekly_capacity}
-                  onChange={(e) => updateProfileField({ weekly_capacity: Number(e.target.value) })}
+                  value={myStats.effCap}
+                  onChange={(e) => syncTodayBananas(Number(e.target.value))}
                   className="w-full accent-[#2C1E14]"
                 />
               </div>
