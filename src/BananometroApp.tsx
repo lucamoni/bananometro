@@ -12,19 +12,37 @@ import { supabase } from './supabaseClient'
 // COSTANTI, EMOJI & TIPS PER AMBIENTE
 // ==========================================
 const AVATARS_SCOUT = [
-  '🍌', '🏕️', '🦊', '🐺', '🦅', '🐻', '🦉', '🦝', '🦥', '🌲',
-  '🔥', '🧭', '⛺', '🥾', '🎸', '🍕', '☕', '😎', '🤯', '💀'
+  '🍌', '⚜️', '🏕️', '⛺', '🔥', '🧭', '🥾', '🎒', '🗺️', '🔦',
+  '🐺', '🐻', '🐆', '🐍', '🐘', '🐒', '🦊', '🦉', '🦅', '🦝',
+  '🦥', '🐗', '🦌', '🐿️', '🦔', '🦡', '🦦', '🦫', '🐇', '🐢',
+  '🐸', '🐝', '🐞', '🦋', '🦈', '🐬', '🦀', '🦖', '🐉', '🦄',
+  '🌲', '🌳', '🌴', '🌿', '🍀', '🍁', '🍄', '⛰️', '🏔️', '🌋',
+  '🌊', '☀️', '🌙', '⭐', '🌈', '⚡', '🌧️', '❄️', '🕯️', '🔭',
+  '🎸', '🥁', '🪕', '🪓', '🪢', '🛶', '⛵', '🚴', '🧗', '🚩',
+  '🍕', '🍝', '🍔', '🌮', '🍫', '🍪', '🍡', '🍎', '☕', '🧃',
+  '😎', '🤠', '🥳', '🤓', '🫡', '🤩', '🤪', '😴', '🥵', '🥶',
+  '🤯', '😱', '😭', '😤', '💀', '👻', '👽', '🤖', '💩', '🦸'
 ]
 
 const AVATARS_NORMAL = [
-  '🍌', '😎', '🦥', '🦊', '🐱', '🐶', '🦉', '🍕', '☕', '🍻',
-  '💻', '🎮', '🏋️', '✈️', '🏠', '💸', '🔥', '🤯', '🥳', '💀'
+  '🍌', '😎', '🦥', '🦊', '🐱', '🐶', '🦉', '🐼', '🐨', '🦁',
+  '🐯', '🐸', '🐵', '🐷', '🐮', '🐧', '🦆', '🦄', '🐙', '🦈',
+  '🐳', '🦖', '🐲', '🦋', '🐢', '🦔', '🦦', '🦙', '🐝', '🦀',
+  '🍕', '🍔', '🍟', '🍣', '🍜', '🍝', '🌮', '🥐', '🍩', '🍪',
+  '🍫', '🍦', '🥑', '🌶️', '☕', '🧋', '🍺', '🍻', '🍷', '🥂',
+  '🍸', '🍹', '🍾', '🍿', '💻', '📱', '🎧', '🔋', '🪫', '💸',
+  '💰', '💳', '📈', '📉', '🧠', '💡', '⏰', '🚨', '🎮', '🕹️',
+  '🎲', '🎸', '🎬', '📚', '🎨', '🏋️', '🏃', '🧘', '🚴', '⚽',
+  '🏀', '🎾', '🏄', '✈️', '🚀', '🚗', '🏖️', '🏝️', '🏠', '🛋️',
+  '🛁', '🛏️', '🥳', '🤩', '😇', '😏', '🙄', '😴', '🥱', '🥴',
+  '🤧', '🥵', '🥶', '🤯', '😱', '😭', '😤', '🤬', '💀', '👻',
+  '👽', '🤖', '💩', '🤡', '🦸', '🧙', '👑', '🔥', '✨', '🎉'
 ]
 
 const SPACE_META_BY_MODE = {
   scout: {
     coca: { icon: '🏛️', label: 'Co.Ca.', desc: 'Comunità Capi', badge: 'bg-amber-200 text-[#2C1E14]' },
-    staff: { icon: '⚜️', label: 'Staff', desc: 'L/C, E/G, R/S', badge: 'bg-emerald-200 text-[#2C1E14]' },
+    staff: { icon: '⚜️', label: 'Staff', desc: 'L/C, E/G, R/S o CG', badge: 'bg-emerald-200 text-[#2C1E14]' },
     altro: { icon: '🏕️', label: 'Altro', desc: 'Gruppo / Extra', badge: 'bg-sky-200 text-[#2C1E14]' },
   },
   normal: {
@@ -44,28 +62,28 @@ const DAILY_PRESETS = [
 
 const getScleroAreas = (isScout) => [
   { emoji: '📚', label: 'Sessione esami', bananas: 6 },
-  { emoji: '🔥', label: 'Settimana di fuoco al lavoro', bananas: 5 },
-  { emoji: '📦', label: 'Trasloco / Lavori casa', bananas: 7 },
-  { emoji: '🤧', label: isScout ? 'Influenza da bivacco' : 'Influenza fulminante', bananas: 5 },
-  { emoji: '🎓', label: 'Tesi / Scadenza epica', bananas: 6 },
-  { emoji: '😭', label: 'Dramma sentimentale', bananas: 4 },
-  { emoji: '🚗', label: 'Macchina dal meccanico', bananas: 3 },
-  { emoji: '🍽️', label: 'Pranzi infiniti coi parenti', bananas: 4 },
+  { emoji: '🔥', label: 'Fuoco al lavoro', bananas: 5 },
+  { emoji: '📦', label: 'Trasloco / Casa', bananas: 7 },
+  { emoji: '🤧', label: isScout ? 'Influenza bivacco' : 'Influenza', bananas: 5 },
+  { emoji: '🎓', label: 'Tesi / Scadenza', bananas: 6 },
+  { emoji: '😭', label: 'Dramma cuore', bananas: 4 },
+  { emoji: '🚗', label: 'Auto dal meccanico', bananas: 3 },
+  { emoji: '🍽️', label: 'Pranzi parenti', bananas: 4 },
   { emoji: '🦉', label: 'Insonnia cronica', bananas: 5 },
-  { emoji: '💻', label: 'PC / Wi-Fi esploso', bananas: 3 },
-  { emoji: '💸', label: isScout ? 'Burocrazia infernale' : 'Bollette & Burocrazia', bananas: 4 },
-  { emoji: '🌧️', label: 'Sclero generico (no domande)', bananas: 4 },
+  { emoji: '💻', label: 'PC / Wi-Fi KO', bananas: 3 },
+  { emoji: '💸', label: isScout ? 'Burocrazia' : 'Bollette & Buro', bananas: 4 },
+  { emoji: '🌧️', label: 'Sclero generico', bananas: 4 },
 ]
 
 const getChillMoments = (isScout) => [
   { emoji: '🌴', label: 'Weekend libero', bonus: 3 },
-  { emoji: '😴', label: '9 ore di sonno vero', bonus: 3 },
+  { emoji: '😴', label: '9h di sonno', bonus: 3 },
   { emoji: '🍕', label: 'Pizza & divano', bonus: 2 },
   { emoji: '🏖️', label: 'Ferie / Vacanza', bonus: 5 },
-  { emoji: '🔕', label: isScout ? 'Zero riunioni stasera' : 'Call annullata all’ultimo', bonus: 2 },
+  { emoji: '🔕', label: isScout ? 'Zero riunioni' : 'Call annullata', bonus: 2 },
   { emoji: '☕', label: 'Caffè tattico', bonus: 1 },
-  { emoji: '🎧', label: 'Passeggiata zen', bonus: 2 },
-  { emoji: '🛁', label: isScout ? 'Doccia calda post-campo' : 'Serata zero notifiche', bonus: 2 },
+  { emoji: '🎧', label: 'Giro zen', bonus: 2 },
+  { emoji: '🛁', label: isScout ? 'Doccia calda' : 'Zero notifiche', bonus: 2 },
 ]
 
 const SARCASTIC_TIPS_SCOUT = [
@@ -202,7 +220,7 @@ function getRemainingStatus(remaining, effCap) {
 // ==========================================
 // MASCOTTE BANANA POU
 // ==========================================
-function BananaMascot({ mood = 'happy', mode = 'scout', size = 96, onPoke, poked = false }) {
+function BananaMascot({ mood = 'happy', mode = 'scout', size = 84, onPoke, poked = false }) {
   const animClass = poked
     ? 'anim-poke'
     : mood === 'panicking' || mood === 'dead'
@@ -227,7 +245,7 @@ function BananaMascot({ mood = 'happy', mode = 'scout', size = 96, onPoke, poked
       type="button"
       onClick={onPoke}
       title="Toccami per una perla di saggezza!"
-      className={`shrink-0 focus:outline-none cursor-pointer select-none ${animClass}`}
+      className={`shrink-0 focus:outline-none cursor-pointer select-none touch-manipulation ${animClass}`}
     >
       <svg width={size} height={size} viewBox="0 0 140 140" className="drop-shadow-[2px_4px_0px_#2C1E14]">
         <circle cx="70" cy="70" r="56" fill={bgCircle} stroke="#2C1E14" strokeWidth="4.5" />
@@ -446,8 +464,8 @@ function DailyCheckinModal({ initialBananas, checkins, mode = 'scout', onSave, o
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4">
+      <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3">
         <div className="flex items-center justify-between">
           <span
             className="px-3 py-1 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-xs font-black flex items-center gap-1.5"
@@ -458,26 +476,26 @@ function DailyCheckinModal({ initialBananas, checkins, mode = 'scout', onSave, o
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+            className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation transition"
             title="Salta per ora"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex items-center gap-3 bg-[#FFF9EB] p-3.5 rounded-2xl border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14]">
-          <BananaMascot mood={mood} mode={mode} size={86} />
+        <div className="flex items-center gap-3 bg-[#FFF9EB] p-3 rounded-2xl border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14]">
+          <BananaMascot mood={mood} mode={mode} size={74} />
           <div>
-            <h3 className="font-bold text-lg leading-tight" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            <h3 className="font-bold text-base sm:text-lg leading-tight" style={{ fontFamily: "'Fredoka', sans-serif" }}>
               Quante banane hai oggi? 🍌
             </h3>
-            <p className="text-xs font-bold text-[#6E5643] mt-1">
-              Scegli la tua riserva di voglia ed energia di partenza per oggi:
+            <p className="text-xs font-bold text-[#6E5643] mt-0.5">
+              Scegli la tua riserva di voglia ed energia per oggi:
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-5 gap-1">
           {DAILY_PRESETS.map((p) => {
             const active = bananas === p.bananas
             return (
@@ -485,32 +503,32 @@ function DailyCheckinModal({ initialBananas, checkins, mode = 'scout', onSave, o
                 key={p.bananas}
                 type="button"
                 onClick={() => setBananas(p.bananas)}
-                className={`py-2 px-1 rounded-2xl border-2 border-[#2C1E14] text-center active:translate-y-0.5 transition ${
+                className={`py-2 px-0.5 rounded-2xl border-2 border-[#2C1E14] text-center active:translate-y-0.5 touch-manipulation transition ${
                   active
                     ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
                     : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14]'
                 }`}
               >
-                <span className="text-xl block">{p.emoji}</span>
+                <span className="text-lg block">{p.emoji}</span>
                 <span className="text-xs font-black block mt-0.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                   {p.bananas}🍌
                 </span>
-                <span className="text-[9px] font-extrabold text-[#6E5643] block leading-tight">{p.label}</span>
+                <span className="text-[9px] font-extrabold text-[#6E5643] block leading-tight truncate">{p.label}</span>
               </button>
             )
           })}
         </div>
 
-        <div className="flex items-center justify-center gap-4 bg-[#F6EFE0] py-2.5 px-4 rounded-2xl border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14]">
+        <div className="flex items-center justify-center gap-4 bg-[#F6EFE0] py-2 px-4 rounded-2xl border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14]">
           <button
             type="button"
             onClick={() => setBananas((b) => Math.max(0, b - 1))}
-            className="w-10 h-10 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-black text-xl transition"
+            className="w-10 h-10 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-black text-xl transition"
           >
             -
           </button>
-          <div className="text-center min-w-[115px]">
-            <span className="text-3xl font-black" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+          <div className="text-center min-w-[110px]">
+            <span className="text-2xl sm:text-3xl font-black" style={{ fontFamily: "'Fredoka', sans-serif" }}>
               {bananas} 🍌
             </span>
             <span className="block text-[10px] font-extrabold text-[#6E5643]">banane di partenza</span>
@@ -518,14 +536,14 @@ function DailyCheckinModal({ initialBananas, checkins, mode = 'scout', onSave, o
           <button
             type="button"
             onClick={() => setBananas((b) => Math.min(40, b + 1))}
-            className="w-10 h-10 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-black text-xl transition"
+            className="w-10 h-10 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-black text-xl transition"
           >
             +
           </button>
         </div>
 
-        {/* MEDIA DEL MESE + STORICO 7 GIORNI (STILE COERENTE CON TUTTA L'APP) */}
-        <div className="bg-[#FFF9DB] border-2 border-[#2C1E14] rounded-2xl p-3 shadow-[0_3px_0_#2C1E14] space-y-2.5">
+        {/* MEDIA DEL MESE + STORICO 7 GIORNI */}
+        <div className="bg-[#FFF9DB] border-2 border-[#2C1E14] rounded-2xl p-2.5 shadow-[0_3px_0_#2C1E14] space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-black text-[#2C1E14] flex items-center gap-1.5">
               <BarChart3 className="w-4 h-4 text-[#2C1E14]" /> Media del mese
@@ -537,11 +555,11 @@ function DailyCheckinModal({ initialBananas, checkins, mode = 'scout', onSave, o
               {monthlyStats.avg} 🍌/g • {monthlyStats.daysCount}g
             </span>
           </div>
-          <div className="grid grid-cols-7 gap-1 pt-0.5">
+          <div className="grid grid-cols-7 gap-1">
             {last7Days.map((d) => (
               <div
                 key={d.iso}
-                className={`p-1.5 rounded-xl border-2 text-center ${
+                className={`py-1 px-0.5 rounded-xl border-2 text-center ${
                   d.isToday
                     ? 'bg-[#FFD43B] border-[#2C1E14] shadow-[0_2px_0_#2C1E14] font-black text-[#2C1E14]'
                     : d.val !== null
@@ -550,7 +568,7 @@ function DailyCheckinModal({ initialBananas, checkins, mode = 'scout', onSave, o
                 }`}
               >
                 <span className="text-[10px] block">{d.letter}</span>
-                <span className="text-[11px] block mt-0.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                <span className="text-[10px] block mt-0.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                   {d.val !== null ? `${d.val}🍌` : '·'}
                 </span>
               </div>
@@ -562,7 +580,7 @@ function DailyCheckinModal({ initialBananas, checkins, mode = 'scout', onSave, o
           type="button"
           disabled={saving}
           onClick={handleConfirm}
-          className="w-full py-3 rounded-2xl bg-emerald-300 hover:bg-emerald-400 active:translate-y-0.5 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-base flex items-center justify-center gap-2 transition"
+          className="w-full py-3 rounded-2xl bg-emerald-300 hover:bg-emerald-400 active:translate-y-0.5 touch-manipulation border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-base flex items-center justify-center gap-2 transition"
           style={{ fontFamily: "'Fredoka', sans-serif" }}
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -672,8 +690,8 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
   const current = slides[step]
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] max-h-[90vh] overflow-y-auto space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4">
+      <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3">
         <div className="flex items-center justify-between">
           <span
             className="px-3 py-1 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-xs font-black"
@@ -683,20 +701,20 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
           </span>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+            className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation transition"
             title="Chiudi guida"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5 bg-[#F6EFE0] p-1.5 rounded-2xl border-2 border-[#2C1E14]">
+        <div className="grid grid-cols-3 gap-1.5 bg-[#F6EFE0] p-1 rounded-2xl border-2 border-[#2C1E14]">
           {slides.map((s, idx) => (
             <button
               key={s.pill}
               type="button"
               onClick={() => setStep(idx)}
-              className={`py-1.5 px-1 rounded-xl text-[11px] font-extrabold leading-tight transition ${
+              className={`py-1.5 px-1 rounded-xl text-[11px] font-extrabold leading-tight touch-manipulation transition ${
                 step === idx
                   ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
                   : 'text-[#6E5643]'
@@ -708,22 +726,22 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
         </div>
 
         <div className="flex items-center gap-3 bg-[#FFF9EB] p-3 rounded-2xl border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14]">
-          <BananaMascot mood={current.mood} mode={mode} size={74} />
+          <BananaMascot mood={current.mood} mode={mode} size={68} />
           <div>
-            <h3 className="font-bold text-lg leading-tight" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            <h3 className="font-bold text-base sm:text-lg leading-tight" style={{ fontFamily: "'Fredoka', sans-serif" }}>
               {current.title}
             </h3>
             <p className="text-xs font-bold text-[#6E5643] mt-0.5">{current.subtitle}</p>
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {current.cards.map((c) => (
-            <div key={c.head} className="p-3 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex gap-2.5">
-              <span className="text-xl shrink-0">{c.emoji}</span>
+            <div key={c.head} className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex gap-2.5">
+              <span className="text-lg shrink-0">{c.emoji}</span>
               <div>
                 <p className="text-xs font-black text-[#2C1E14]">{c.head}</p>
-                <p className="text-xs font-bold text-[#6E5643] mt-0.5 leading-relaxed">{c.body}</p>
+                <p className="text-xs font-bold text-[#6E5643] mt-0.5 leading-snug">{c.body}</p>
               </div>
             </div>
           ))}
@@ -734,7 +752,7 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
             <button
               type="button"
               onClick={() => setStep(step - 1)}
-              className="px-4 py-2.5 rounded-2xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-xs transition"
+              className="px-4 py-2.5 rounded-2xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-xs transition"
             >
               ← Indietro
             </button>
@@ -746,7 +764,7 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
             <button
               type="button"
               onClick={() => setStep(step + 1)}
-              className="px-5 py-2.5 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-sm transition"
+              className="px-5 py-2.5 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-sm transition"
               style={{ fontFamily: "'Fredoka', sans-serif" }}
             >
               Avanti →
@@ -755,7 +773,7 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-sm transition"
+              className="px-5 py-2.5 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-sm transition"
               style={{ fontFamily: "'Fredoka', sans-serif" }}
             >
               {isScout ? 'Ho capito, si parte! 🏕️' : 'Ho capito, partiamo! 🚀'}
@@ -767,9 +785,6 @@ function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }) {
   )
 }
 
-// ==========================================
-// SCHERMATA DI LOGIN / REGISTRAZIONE
-// ==========================================
 // ==========================================
 // BOX INSTALLAZIONE PWA (PER SCHERMATA ACCESSO)
 // ==========================================
@@ -797,7 +812,6 @@ function PwaInstallCard() {
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall)
   }, [])
 
-  // Se è già aperta come App dalla schermata Home, nasconde il box
   if (isStandalone) return null
 
   const handleDirectInstall = async () => {
@@ -808,41 +822,37 @@ function PwaInstallCard() {
   }
 
   return (
-    <div className="w-full bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[6px_6px_0px_#2C1E14] space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="w-9 h-9 rounded-2xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-center text-lg shrink-0">
-            📲
-          </span>
-          <div>
-            <h2 className="font-bold text-sm text-[#2C1E14] leading-tight" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-              Metti la Banana sulla Home! 🍌
-            </h2>
-            <p className="text-[11px] font-bold text-[#6E5643]">
-              Si installa in 5 secondi, zero App Store
-            </p>
-          </div>
+    <div className="w-full bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[5px_5px_0px_#2C1E14] space-y-2.5">
+      <div className="flex items-center gap-2">
+        <span className="w-8 h-8 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-center text-base shrink-0">
+          📲
+        </span>
+        <div>
+          <h2 className="font-bold text-sm text-[#2C1E14] leading-tight" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            Metti la Banana sulla Home! 🍌
+          </h2>
+          <p className="text-[11px] font-bold text-[#6E5643]">
+            Si installa in 5 secondi, zero App Store
+          </p>
         </div>
       </div>
 
-      {/* Bottone installazione diretta 1-tap (appare su Android/Chrome compatibili) */}
       {deferredPrompt && (
         <button
           type="button"
           onClick={handleDirectInstall}
-          className="w-full py-2.5 rounded-2xl bg-emerald-300 hover:bg-emerald-400 active:translate-y-0.5 border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] font-extrabold text-xs text-[#2C1E14] flex items-center justify-center gap-1.5 transition"
+          className="w-full py-2.5 rounded-2xl bg-emerald-300 hover:bg-emerald-400 active:translate-y-0.5 touch-manipulation border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] font-extrabold text-xs text-[#2C1E14] flex items-center justify-center gap-1.5 transition"
           style={{ fontFamily: "'Fredoka', sans-serif" }}
         >
           Installa App ora in 1 tap 📲
         </button>
       )}
 
-      {/* Selettore iPhone / Android */}
       <div className="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-2xl border-2 border-[#2C1E14]">
         <button
           type="button"
           onClick={() => setPlatform('ios')}
-          className={`py-1.5 rounded-xl text-xs font-extrabold transition ${
+          className={`py-1.5 rounded-xl text-xs font-extrabold touch-manipulation transition ${
             platform === 'ios'
               ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
               : 'text-[#6E5643]'
@@ -853,7 +863,7 @@ function PwaInstallCard() {
         <button
           type="button"
           onClick={() => setPlatform('android')}
-          className={`py-1.5 rounded-xl text-xs font-extrabold transition ${
+          className={`py-1.5 rounded-xl text-xs font-extrabold touch-manipulation transition ${
             platform === 'android'
               ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
               : 'text-[#6E5643]'
@@ -864,24 +874,24 @@ function PwaInstallCard() {
       </div>
 
       {platform === 'ios' ? (
-        <div className="bg-white border-2 border-[#2C1E14] rounded-2xl p-3 shadow-[0_2px_0_#2C1E14] space-y-1.5 text-xs font-bold text-[#2C1E14]">
-          <p className="flex items-center gap-1.5">
-            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">1</span>
+        <div className="bg-white border-2 border-[#2C1E14] rounded-2xl p-2.5 shadow-[0_2px_0_#2C1E14] space-y-1 text-xs font-bold text-[#2C1E14]">
+          <p className="flex items-start gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px] shrink-0">1</span>
             <span>Apri questo link in <b>Safari</b> (non dentro WhatsApp).</span>
           </p>
-          <p className="flex items-center gap-1.5">
-            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">2</span>
+          <p className="flex items-start gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px] shrink-0">2</span>
             <span>Premi <b>Condividi</b> <Share2 className="w-3.5 h-3.5 inline mx-0.5" /> in basso e poi <b>Aggiungi alla schermata Home</b>.</span>
           </p>
         </div>
       ) : (
-        <div className="bg-white border-2 border-[#2C1E14] rounded-2xl p-3 shadow-[0_2px_0_#2C1E14] space-y-1.5 text-xs font-bold text-[#2C1E14]">
-          <p className="flex items-center gap-1.5">
-            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">1</span>
+        <div className="bg-white border-2 border-[#2C1E14] rounded-2xl p-2.5 shadow-[0_2px_0_#2C1E14] space-y-1 text-xs font-bold text-[#2C1E14]">
+          <p className="flex items-start gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px] shrink-0">1</span>
             <span>Apri questo link in <b>Chrome</b> (non dentro WhatsApp).</span>
           </p>
-          <p className="flex items-center gap-1.5">
-            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px]">2</span>
+          <p className="flex items-start gap-1.5">
+            <span className="px-1.5 py-0.5 rounded-lg bg-[#FFD43B] border border-[#2C1E14] font-black text-[10px] shrink-0">2</span>
             <span>Premi il <b>Menu (⋮)</b> in alto a destra e tocca <b>Installa app</b> (o <i>Aggiungi a schermata Home</i>).</span>
           </p>
         </div>
@@ -923,7 +933,7 @@ function AuthScreen() {
     try {
       if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin,
+          redirectTo: `${window.location.origin}/?recovery=1`,
         })
         if (error) throw error
         setMessage('Ti abbiamo mandato una mail per reimpostare la password! Controlla la posta 🔑')
@@ -965,28 +975,28 @@ function AuthScreen() {
 
   return (
     <div
-      className="min-h-screen bg-[#FFF9EB] flex items-center justify-center p-4 py-8"
+      className="min-h-[100dvh] w-full overflow-x-hidden bg-[#FFF9EB] flex items-center justify-center px-3.5 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       style={{
         fontFamily: "'Nunito', sans-serif",
         backgroundImage: 'radial-gradient(#E8DCC4 1.2px, transparent 1.2px)',
         backgroundSize: '20px 20px',
       }}
     >
-      <div className="w-full max-w-md space-y-4">
-        <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-6 shadow-[6px_6px_0px_#2C1E14]">
-          <div className="flex flex-col items-center text-center mb-4">
-            <BananaMascot mood={isScout ? 'zen' : 'smug'} mode={selectedMode} size={96} />
-            <h1 className="text-3xl font-bold text-[#2C1E14] mt-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+      <div className="w-full max-w-md space-y-3.5">
+        <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-6 shadow-[5px_5px_0px_#2C1E14]">
+          <div className="flex flex-col items-center text-center mb-3.5">
+            <BananaMascot mood={isScout ? 'zen' : 'smug'} mode={selectedMode} size={82} />
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#2C1E14] mt-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
               Bananometro
             </h1>
-            <p className="text-xs font-bold text-[#6E5643] mt-1">
+            <p className="text-xs font-bold text-[#6E5643] mt-0.5">
               {isScout
                 ? 'Co.Ca., Staff & Cambuse: quante banane hai? 🍌'
                 : 'Lavoro, Amici & Casa: quante banane ti restano? 🍌'}
             </p>
           </div>
 
-          <div className="mb-4">
+          <div className="mb-3.5">
             <p className="text-[11px] font-extrabold uppercase text-center text-[#6E5643] mb-1.5">
               Come vuoi usare Bananometro?
             </p>
@@ -994,7 +1004,7 @@ function AuthScreen() {
               <button
                 type="button"
                 onClick={() => handleSelectAppMode('normal')}
-                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 transition ${
+                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 touch-manipulation transition ${
                   !isScout
                     ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
                     : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80 hover:opacity-100'
@@ -1002,14 +1012,14 @@ function AuthScreen() {
               >
                 <p className="text-xs font-black text-[#2C1E14]">😎 Persone Normali</p>
                 <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
-                  Lavoro, gruppi di amici, casa & zero sbatti
+                  Lavoro, amici, casa & zero sbatti
                 </p>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSelectAppMode('scout')}
-                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 transition ${
+                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 touch-manipulation transition ${
                   isScout
                     ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
                     : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80 hover:opacity-100'
@@ -1023,7 +1033,7 @@ function AuthScreen() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 bg-[#F6EFE0] p-1.5 rounded-2xl border-2 border-[#2C1E14] mb-4">
+          <div className="grid grid-cols-3 gap-1.5 bg-[#F6EFE0] p-1 rounded-2xl border-2 border-[#2C1E14] mb-3.5">
             {[
               { id: 'login', label: 'Accedi' },
               { id: 'signup', label: isScout ? 'Nuovo Capo' : 'Registrati' },
@@ -1033,7 +1043,7 @@ function AuthScreen() {
                 key={tab.id}
                 type="button"
                 onClick={() => { setMode(tab.id); setError(null); setMessage(null) }}
-                className={`py-2 rounded-xl text-xs font-extrabold transition ${
+                className={`py-2 rounded-xl text-xs font-extrabold touch-manipulation transition ${
                   mode === tab.id || (tab.id === 'login' && mode === 'forgot')
                     ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
                     : 'text-[#6E5643]'
@@ -1056,7 +1066,7 @@ function AuthScreen() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder={isScout ? 'Es. Akela, Luca, Lupo...' : 'Es. Luca, Giulia, Il Boss...'}
-                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
               </div>
             )}
@@ -1069,7 +1079,7 @@ function AuthScreen() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isScout ? 'capo@gruppo.it' : 'nome@email.it'}
-                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
               />
             </div>
 
@@ -1081,7 +1091,7 @@ function AuthScreen() {
                     <button
                       type="button"
                       onClick={() => { setMode('forgot'); setError(null); setMessage(null) }}
-                      className="text-[11px] font-extrabold text-indigo-700 underline"
+                      className="text-[11px] font-extrabold text-indigo-700 underline touch-manipulation"
                     >
                       Password dimenticata?
                     </button>
@@ -1095,12 +1105,12 @@ function AuthScreen() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Almeno 6 caratteri"
-                    className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] transition ${
+                    className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] touch-manipulation transition ${
                       showPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
                     }`}
                     title={showPassword ? 'Nascondi password' : 'Mostra password'}
@@ -1117,7 +1127,7 @@ function AuthScreen() {
                 <button
                   type="button"
                   onClick={() => { setMode('login'); setError(null); setMessage(null) }}
-                  className="font-extrabold text-[#2C1E14] underline shrink-0 ml-2"
+                  className="font-extrabold text-[#2C1E14] underline shrink-0 ml-2 touch-manipulation"
                 >
                   ← Torna al login
                 </button>
@@ -1138,7 +1148,7 @@ function AuthScreen() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-2xl bg-[#FFD43B] hover:bg-[#FCC419] active:translate-y-0.5 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-[#2C1E14] flex items-center justify-center gap-2 transition disabled:opacity-60"
+              className="w-full py-3 rounded-2xl bg-[#FFD43B] hover:bg-[#FCC419] active:translate-y-0.5 touch-manipulation border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-base text-[#2C1E14] flex items-center justify-center gap-2 transition disabled:opacity-60"
               style={{ fontFamily: "'Fredoka', sans-serif" }}
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -1203,6 +1213,11 @@ export default function BananometroApp() {
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [showGuide, setShowGuide] = useState(false)
   const [showDailyCheckin, setShowDailyCheckin] = useState(false)
+  const [isRecoveryFlow, setIsRecoveryFlow] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const fullUrl = window.location.search + window.location.hash
+    return fullUrl.includes('recovery=1') || fullUrl.includes('type=recovery')
+  })
   const [showNewPasswordModal, setShowNewPasswordModal] = useState(false)
   const [newPasswordValue, setNewPasswordValue] = useState('')
   const [showNewPassword, setShowNewPassword] = useState(false)
@@ -1219,6 +1234,7 @@ export default function BananometroApp() {
       showToast(`Errore: ${error.message}`)
     } else {
       setNewPasswordValue('')
+      setIsRecoveryFlow(false)
       setShowNewPasswordModal(false)
       showToast('Nuova password salvata! 🔐🍌')
     }
@@ -1237,6 +1253,7 @@ export default function BananometroApp() {
       showToast('Controlla la nuova email per confermare il cambio! 📬')
     }
   }
+
   // Form states
   const [newStaffName, setNewStaffName] = useState('')
   const [newStaffType, setNewStaffType] = useState('coca')
@@ -1410,7 +1427,15 @@ export default function BananometroApp() {
   }, [session, profile, todayCheckin, todayStr, sendScoutNotification])
 
   useEffect(() => {
-    if (!session?.user || loadingData || !profile) return
+    if (!session?.user) return
+    if (isRecoveryFlow) {
+      setShowNewPasswordModal(true)
+      if (window.location.search.includes('recovery=1')) {
+        window.history.replaceState({}, '', window.location.pathname)
+      }
+      return
+    }
+    if (loadingData || !profile || showNewPasswordModal) return
     const seenGuide = localStorage.getItem('bananometro_guide_seen')
     if (!seenGuide) {
       setShowGuide(true)
@@ -1420,7 +1445,7 @@ export default function BananometroApp() {
     if (!todayCheckin && !skippedToday) {
       setShowDailyCheckin(true)
     }
-  }, [session, loadingData, profile, todayCheckin, todayStr])
+  }, [session, isRecoveryFlow, loadingData, profile, todayCheckin, todayStr, showNewPasswordModal])
 
   const closeGuide = () => {
     localStorage.setItem('bananometro_guide_seen', 'true')
@@ -1454,6 +1479,7 @@ export default function BananometroApp() {
       setSession(session)
       setAuthReady(true)
       if (event === 'PASSWORD_RECOVERY') {
+        setIsRecoveryFlow(true)
         setShowNewPasswordModal(true)
       }
     })
@@ -1572,9 +1598,7 @@ export default function BananometroApp() {
   }, [personalLoads])
 
   const myStats = useMemo(() => {
-    const baseCap = profile?.weekly_capacity ?? 18
-    const energy = profile?.energy_level ?? 'normal'
-    const effCap = getEffectiveCapacity(baseCap, energy)
+    const effCap = todayCheckin?.bananas_today ?? profile?.weekly_capacity ?? 18
     const baseLife = profile?.base_life_load ?? 6
     const extraLife = activePersonalLoads.reduce((sum, l) => sum + l.bananas, 0)
     const personalTaken = baseLife + extraLife
@@ -1596,11 +1620,11 @@ export default function BananometroApp() {
     const status = getRemainingStatus(remaining, effCap)
 
     return {
-      baseCap, energy, effCap, baseLife, extraLife,
+      effCap, baseLife, extraLife,
       personalTaken, currentSpaceTaken, otherSpacesInEnvTaken, otherEnvTaken,
       remaining, status
     }
-  }, [profile, activePersonalLoads, allTasks, activeStaffId, envStaffIds, session])
+  }, [todayCheckin, profile, activePersonalLoads, allTasks, activeStaffId, envStaffIds, session])
 
   // ==========================================
   // AZIONI SUPABASE
@@ -1819,7 +1843,7 @@ export default function BananometroApp() {
   // ==========================================
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FFF9EB] flex items-center justify-center">
+      <div className="min-h-[100dvh] bg-[#FFF9EB] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#2C1E14]" />
       </div>
     )
@@ -1892,7 +1916,7 @@ export default function BananometroApp() {
 
   return (
     <div
-      className="min-h-screen bg-[#FFF9EB] text-[#2C1E14] pb-28"
+      className="min-h-[100dvh] w-full overflow-x-hidden bg-[#FFF9EB] text-[#2C1E14] pb-[calc(6.2rem+env(safe-area-inset-bottom))]"
       style={{
         fontFamily: "'Nunito', sans-serif",
         backgroundImage: 'radial-gradient(#E8DCC4 1.2px, transparent 1.2px)',
@@ -1903,31 +1927,31 @@ export default function BananometroApp() {
 
       {/* TOAST */}
       {toast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#2C1E14] text-[#FFD43B] px-4 py-2.5 rounded-2xl border-2 border-[#FFD43B] shadow-[0_4px_0_#2C1E14] font-extrabold text-sm animate-bounce">
+        <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm text-center bg-[#2C1E14] text-[#FFD43B] px-4 py-2 rounded-2xl border-2 border-[#FFD43B] shadow-[0_4px_0_#2C1E14] font-extrabold text-xs sm:text-sm animate-bounce">
           {toast}
         </div>
       )}
 
-      {/* HEADER */}
-      <header className="sticky top-0 z-30 bg-[#FFF9EB]/95 backdrop-blur border-b-[3px] border-[#2C1E14] px-4 py-2.5">
-        <div className="max-w-lg mx-auto space-y-2">
+      {/* HEADER OTTIMIZZATO PER SCHERMI STRETTI */}
+      <header className="sticky top-0 z-30 bg-[#FFF9EB]/95 backdrop-blur border-b-[3px] border-[#2C1E14] px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
+        <div className="max-w-lg mx-auto space-y-1.5">
           {showEnvSwitcher && (
-            <div className="grid grid-cols-2 gap-1.5 bg-[#F6EFE0] p-1 rounded-2xl border-2 border-[#2C1E14]">
+            <div className="grid grid-cols-2 gap-1 bg-[#F6EFE0] p-1 rounded-2xl border-2 border-[#2C1E14]">
               <button
                 type="button"
                 onClick={() => switchAppMode('scout')}
-                className={`py-1 rounded-xl text-[11px] font-black transition ${
+                className={`py-1 rounded-xl text-[11px] font-black touch-manipulation transition ${
                   isScout
                     ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
                     : 'text-[#6E5643]'
                 }`}
               >
-                ⚜️ Ambiente Scout ({scoutStaffsCount})
+                ⚜️ Scout ({scoutStaffsCount})
               </button>
               <button
                 type="button"
                 onClick={() => switchAppMode('normal')}
-                className={`py-1 rounded-xl text-[11px] font-black transition ${
+                className={`py-1 rounded-xl text-[11px] font-black touch-manipulation transition ${
                   !isScout
                     ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
                     : 'text-[#6E5643]'
@@ -1938,21 +1962,21 @@ export default function BananometroApp() {
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 flex-1 min-w-0">
               <button
                 onClick={() => setShowProfileModal(true)}
-                className="w-10 h-10 rounded-2xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 flex items-center justify-center text-xl shrink-0 transition"
+                className="w-9 h-9 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-center text-lg shrink-0 transition"
                 title="Il tuo profilo"
               >
                 {profile?.avatar_emoji || '🍌'}
               </button>
-              <div className="min-w-0">
+              <div className="flex-1 min-w-0">
                 {envStaffs.length > 0 ? (
                   <select
                     value={activeStaffId || ''}
                     onChange={(e) => setActiveStaffId(e.target.value)}
-                    className="font-bold text-base bg-transparent truncate max-w-[155px] focus:outline-none cursor-pointer"
+                    className="font-bold text-base w-full bg-transparent truncate focus:outline-none cursor-pointer"
                     style={{ fontFamily: "'Fredoka', sans-serif" }}
                   >
                     {envStaffs.map((s) => {
@@ -1965,11 +1989,11 @@ export default function BananometroApp() {
                     })}
                   </select>
                 ) : (
-                  <p className="font-bold text-base" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                  <p className="font-bold text-base truncate" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                     Bananometro
                   </p>
                 )}
-                <p className="text-[11px] font-extrabold text-[#6E5643] truncate">
+                <p className="text-[10px] font-extrabold text-[#6E5643] truncate">
                   {activeStaff
                     ? `${activeSpaceMeta.label} • ${profile?.display_name || ''}`
                     : `Ciao, ${profile?.display_name || ''}!`}
@@ -1977,40 +2001,40 @@ export default function BananometroApp() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 shrink-0">
               {activeStaff && (
                 <button
                   onClick={() => setShowInviteModal(true)}
-                  className="px-2.5 py-1.5 rounded-xl bg-emerald-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold flex items-center gap-1 transition"
+                  className="px-2 py-1.5 rounded-xl bg-emerald-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-[11px] font-extrabold flex items-center gap-1 transition"
                 >
-                  <Share2 className="w-3.5 h-3.5" /> Invita
+                  <Share2 className="w-3 h-3" /> Invita
                 </button>
               )}
               <button
                 onClick={enableNotifications}
-                className={`p-2 rounded-xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition ${
+                className={`w-8 h-8 rounded-xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-center transition ${
                   notifPermission === 'granted' ? 'bg-amber-200' : 'bg-white'
                 }`}
                 title="Attiva notifiche quotidiane"
               >
-                {notifPermission === 'granted' ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
+                {notifPermission === 'granted' ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
               </button>
               <button
                 onClick={() => {
                   setNewStaffType('coca')
                   setShowStaffModal(true)
                 }}
-                className="p-2 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                className="w-8 h-8 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-center transition"
                 title={isScout ? 'Crea o entra in Co.Ca. / Staff' : 'Crea o entra in un Gruppo'}
               >
-                <FolderPlus className="w-4 h-4" />
+                <FolderPlus className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setShowGuide(true)}
-                className="p-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                className="w-8 h-8 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-center transition"
                 title="Come funziona Bananometro?"
               >
-                <HelpCircle className="w-4 h-4" />
+                <HelpCircle className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -2018,16 +2042,16 @@ export default function BananometroApp() {
       </header>
 
       {/* CONTENUTO PRINCIPALE */}
-      <main className="max-w-lg mx-auto px-4 pt-4 space-y-4">
+      <main className="max-w-lg mx-auto px-3 pt-3 space-y-3">
         {!loadingData && envStaffs.length === 0 && (
-          <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[5px_5px_0px_#2C1E14] text-center space-y-3">
+          <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[4px_4px_0px_#2C1E14] text-center space-y-2.5">
             <div className="flex justify-center">
-              <BananaMascot mood={activeBanana.mood} mode={appMode} size={96} onPoke={pokeBanana} poked={poked} />
+              <BananaMascot mood={activeBanana.mood} mode={appMode} size={82} onPoke={pokeBanana} poked={poked} />
             </div>
-            <h2 className="text-xl font-bold" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            <h2 className="text-lg font-bold" style={{ fontFamily: "'Fredoka', sans-serif" }}>
               {isScout ? 'Benvenuto al Campo Base! ⚜️' : 'Benvenuto nel tuo Casco! 😎'}
             </h2>
-            <p className="text-sm font-bold text-[#6E5643]">
+            <p className="text-xs font-bold text-[#6E5643]">
               {isScout
                 ? <>Crea la tua <b>🏛️ Co.Ca.</b>, la tua <b>⚜️ Staff</b> o entra con un codice WhatsApp!</>
                 : <>Crea il tuo gruppo <b>💼 Lavoro</b>, <b>🍻 Amici</b> o <b>🏠 Casa</b> (oppure entra con il codice WhatsApp).</>}
@@ -2037,7 +2061,7 @@ export default function BananometroApp() {
                 setNewStaffType('coca')
                 setShowStaffModal(true)
               }}
-              className="w-full py-3 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 font-extrabold transition"
+              className="w-full py-2.5 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-sm transition"
               style={{ fontFamily: "'Fredoka', sans-serif" }}
             >
               {isScout ? 'Crea o Unisciti a Co.Ca. / Staff 🏕️' : 'Crea o Unisciti a un Gruppo 🚀'}
@@ -2048,23 +2072,22 @@ export default function BananometroApp() {
         {/* ================= TAB 1: CAMPO / HOME ================= */}
         {activeTab === 'campo' && (
           <>
-            <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0px_#2C1E14]">
-              {/* Pillola Check-in Giornaliero + Pillola Media Mese (100% stesso stile fumetto) */}
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b-2 border-dashed border-[#E8DCC4]">
+            <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0px_#2C1E14]">
+              <div className="flex items-center justify-between gap-1.5 mb-2.5 pb-2 border-b-2 border-dashed border-[#E8DCC4]">
                 <button
                   onClick={() => setShowDailyCheckin(true)}
-                  className={`px-3 py-1.5 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold flex items-center gap-1.5 shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition ${
+                  className={`px-2.5 py-1 rounded-xl border-2 border-[#2C1E14] text-[11px] font-extrabold flex items-center gap-1 shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation transition ${
                     todayCheckin ? 'bg-emerald-200 text-[#2C1E14]' : 'bg-[#FFD43B] text-[#2C1E14] animate-pulse'
                   }`}
                 >
-                  <Sun className="w-3.5 h-3.5" />
-                  {todayCheckin ? `Oggi: ${todayCheckin.bananas_today}🍌 (Modifica)` : 'Check-in Banane Oggi!'}
+                  <Sun className="w-3.5 h-3.5 shrink-0" />
+                  <span>{todayCheckin ? `Oggi: ${todayCheckin.bananas_today}🍌` : 'Check-in Oggi!'}</span>
                 </button>
                 {monthlyAverage && (
                   <button
                     type="button"
                     onClick={() => setShowDailyCheckin(true)}
-                    className="px-3 py-1.5 rounded-xl bg-[#FFF9DB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold text-[#2C1E14] flex items-center gap-1 transition"
+                    className="px-2.5 py-1 rounded-xl bg-[#FFF9DB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-[11px] font-extrabold text-[#2C1E14] flex items-center gap-1 transition"
                     title="Vedi lo storico degli ultimi 7 giorni"
                   >
                     <span>📊 Media:</span>
@@ -2075,69 +2098,64 @@ export default function BananometroApp() {
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <BananaMascot
                   mood={activeBanana.mood}
                   mode={appMode}
-                  size={96}
+                  size={82}
                   onPoke={pokeBanana}
                   poked={poked}
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] ${myStats.status.bg} ${myStats.status.text}`}>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] ${myStats.status.bg} ${myStats.status.text}`}>
                       {myStats.status.label}
+                    </span>
+                    <span className="text-2xl font-black shrink-0" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                      {myStats.remaining} 🍌
                     </span>
                   </div>
                   <div
                     key={activeBanana.text}
-                    className="anim-pop relative mt-2 bg-[#FFF9DB] border-2 border-[#2C1E14] rounded-2xl px-3 py-2 text-xs font-extrabold text-[#2C1E14] shadow-[0_2px_0_#2C1E14]"
+                    className="anim-pop relative mt-1.5 bg-[#FFF9DB] border-2 border-[#2C1E14] rounded-2xl px-2.5 py-1.5 text-[11px] leading-snug font-extrabold text-[#2C1E14] shadow-[0_2px_0_#2C1E14]"
                   >
                     “{activeBanana.text}”
-                    <span className="block text-[10px] font-bold text-[#8A6D3B] mt-1">
+                    <span className="block text-[9px] font-bold text-[#8A6D3B] mt-0.5">
                       👆 Tocca la banana per farla reagire!
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-3xl font-black" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                      {myStats.remaining} 🍌
-                    </span>
-                    <span className="text-xs font-extrabold text-[#6E5643]">
-                      {myStats.remaining > 0 ? 'banane di voglia rimaste' : 'in debito di banane! 🆘'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* BARRA STAMINA */}
-              <div className="mt-4">
-                <div className="flex flex-wrap justify-between gap-1 text-[11px] font-extrabold text-[#6E5643] mb-1">
-                  <span>Riserva: {Math.max(0, myStats.remaining)} / {myStats.effCap} 🍌</span>
+              {/* BARRA STAMINA COMPATTA */}
+              <div className="mt-3">
+                <div className="flex flex-wrap justify-between gap-1 text-[10px] font-extrabold text-[#6E5643] mb-1">
+                  <span>Riserva: {Math.max(0, myStats.remaining)}/{myStats.effCap}🍌</span>
                   <span>
-                    🤯 Vita -{myStats.personalTaken}
-                    {activeStaff ? ` • ${activeSpaceMeta.icon} Qui -${myStats.currentSpaceTaken}` : ''}
-                    {myStats.otherSpacesInEnvTaken > 0 ? ` • Altri gruppi -${myStats.otherSpacesInEnvTaken}` : ''}
-                    {myStats.otherEnvTaken > 0 ? ` • 🔒 Altrove -${myStats.otherEnvTaken}` : ''}
+                    🤯 -{myStats.personalTaken}
+                    {activeStaff ? ` • ${activeSpaceMeta.icon} -${myStats.currentSpaceTaken}` : ''}
+                    {myStats.otherSpacesInEnvTaken > 0 ? ` • Altri -${myStats.otherSpacesInEnvTaken}` : ''}
+                    {myStats.otherEnvTaken > 0 ? ` • 🔒 -${myStats.otherEnvTaken}` : ''}
                   </span>
                 </div>
-                <div className="h-6 bg-[#F1E8D6] rounded-full border-2 border-[#2C1E14] overflow-hidden relative">
+                <div className="h-5 bg-[#F1E8D6] rounded-full border-2 border-[#2C1E14] overflow-hidden relative">
                   <div
                     className={`h-full ${myStats.status.bar} transition-all duration-300`}
                     style={{ width: `${Math.max(0, Math.min(100, (myStats.remaining / myStats.effCap) * 100))}%` }}
                   />
-                  <span className="absolute inset-0 flex items-center justify-center text-[11px] font-black text-[#2C1E14]">
+                  <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-[#2C1E14]">
                     {myStats.remaining > 0 ? `${myStats.status.pctLeft}% di voglia disponibile` : '0% — RICARICA SUBITO! 💀'}
                   </span>
                 </div>
-                <div className="mt-2.5 flex justify-between items-center">
+                <div className="mt-2 flex justify-between items-center">
                   <button
                     onClick={() => setActiveTab('vitamia')}
-                    className="text-xs font-extrabold text-indigo-700 underline"
+                    className="text-xs font-extrabold text-indigo-700 underline touch-manipulation"
                   >
                     🤯 Sclero o 🌴 Ricarica in Vita Mia →
                   </button>
-                  <span className="text-[11px] font-extrabold flex items-center gap-1 text-[#6E5643]">
-                    {profile?.privacy_shield ? <><Shield className="w-3.5 h-3.5 text-indigo-600" /> Scudo ON</> : <><ShieldOff className="w-3.5 h-3.5" /> Scudo OFF</>}
+                  <span className="text-[10px] font-extrabold flex items-center gap-1 text-[#6E5643]">
+                    {profile?.privacy_shield ? <><Shield className="w-3 h-3 text-indigo-600" /> Scudo ON</> : <><ShieldOff className="w-3 h-3" /> Scudo OFF</>}
                   </span>
                 </div>
               </div>
@@ -2145,36 +2163,36 @@ export default function BananometroApp() {
 
             {/* TERMOMETRO DEL GRUPPO ATTIVO */}
             {activeStaff && (
-              <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0px_#2C1E14]">
-                <div className="flex items-center justify-between mb-3 gap-2">
-                  <h3 className="font-bold text-base flex items-center gap-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                    <Users className="w-4 h-4" /> Saldo {activeStaff.name} ({members.length})
+              <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0px_#2C1E14]">
+                <div className="flex items-center justify-between mb-2 gap-1.5">
+                  <h3 className="font-bold text-sm flex items-center gap-1.5 truncate" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                    <Users className="w-4 h-4 shrink-0" /> Saldo {activeStaff.name} ({members.length})
                   </h3>
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-[#F6EFE0] border-2 border-[#2C1E14] text-[#2C1E14]">
+                  <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-lg bg-[#F6EFE0] border-2 border-[#2C1E14] text-[#2C1E14] shrink-0">
                     {isScout && isCocaSpace ? '🔒 Staff nascoste' : '🔒 Altri spazi nascosti'}
                   </span>
                 </div>
-                <div className="flex gap-2.5 overflow-x-auto pb-1">
+                <div className="flex gap-2 overflow-x-auto pb-1 snap-x">
                   {memberStatsList.map((m) => (
                     <div
                       key={m.user_id}
-                      className={`min-w-[122px] p-2.5 rounded-2xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] ${m.status.bg} flex flex-col items-center text-center`}
+                      className={`min-w-[104px] snap-start p-2 rounded-2xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] ${m.status.bg} flex flex-col items-center text-center`}
                     >
-                      <span className="text-2xl">{m.avatar_emoji}</span>
-                      <span className="text-xs font-extrabold truncate max-w-[105px] mt-1">
+                      <span className="text-xl">{m.avatar_emoji}</span>
+                      <span className="text-[11px] font-extrabold truncate max-w-[94px] mt-0.5">
                         {m.display_name} {m.user_id === session.user.id ? '(Tu)' : ''}
                       </span>
                       <span className="text-xs font-black mt-0.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                        {m.remaining > 0 ? `${m.remaining} 🍌 rimaste` : `${m.remaining} 🍌 💀`}
+                        {m.remaining > 0 ? `${m.remaining} 🍌` : `${m.remaining} 🍌 💀`}
                       </span>
                       {m.other_spaces_bananas > 0 && (
-                        <span className="text-[10px] font-extrabold text-[#2C1E14] bg-white px-1.5 py-0.5 rounded-md border border-[#2C1E14] mt-1 flex items-center gap-0.5">
-                          <Lock className="w-2.5 h-2.5" /> -{m.other_spaces_bananas}🍌 altrove
+                        <span className="text-[9px] font-extrabold text-[#2C1E14] bg-white px-1.5 py-0.5 rounded-md border border-[#2C1E14] mt-1 flex items-center gap-0.5">
+                          <Lock className="w-2.5 h-2.5" /> -{m.other_spaces_bananas}🍌
                         </span>
                       )}
                       {m.privacy_shield && m.user_id !== session.user.id && (
-                        <span className="text-[10px] font-bold text-indigo-800 flex items-center gap-0.5 mt-0.5">
-                          <Shield className="w-3 h-3" /> Vita privata
+                        <span className="text-[9px] font-bold text-indigo-800 flex items-center gap-0.5 mt-0.5">
+                          <Shield className="w-2.5 h-2.5" /> Privato
                         </span>
                       )}
                     </div>
@@ -2185,20 +2203,20 @@ export default function BananometroApp() {
 
             {/* IMPEGNI ORFANI DELLO SPAZIO ATTIVO */}
             {orphanTasksInActiveSpace.length > 0 && (
-              <section className="bg-[#FFF4E6] border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0px_#2C1E14]">
-                <h3 className="font-bold text-base mb-2 flex items-center gap-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                  <Flame className="w-4 h-4 text-orange-600" /> Orfani in {activeStaff?.name} ({orphanTasksInActiveSpace.length})
+              <section className="bg-[#FFF4E6] border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0px_#2C1E14]">
+                <h3 className="font-bold text-sm mb-2 flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                  <Flame className="w-4 h-4 text-orange-600 shrink-0" /> Orfani in {activeStaff?.name} ({orphanTasksInActiveSpace.length})
                 </h3>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {orphanTasksInActiveSpace.slice(0, 3).map((t) => (
-                    <div key={t.id} className="bg-white p-3 rounded-2xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-between gap-2">
+                    <div key={t.id} className="bg-white p-2.5 rounded-2xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="font-extrabold text-sm truncate">{t.title}</p>
-                        <p className="text-xs font-bold text-[#6E5643]">Ti costa -{t.bananas} 🍌 {t.due_date ? `• ${t.due_date}` : ''}</p>
+                        <p className="font-extrabold text-xs sm:text-sm truncate">{t.title}</p>
+                        <p className="text-[11px] font-bold text-[#6E5643]">-{t.bananas} 🍌 {t.due_date ? `• ${t.due_date}` : ''}</p>
                       </div>
                       <button
                         onClick={() => updateTask(t.id, { assignee_id: session.user.id }, `Preso! (-${t.bananas}🍌) 💪`)}
-                        className="px-3 py-1.5 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold shrink-0 transition"
+                        className="px-2.5 py-1.5 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold shrink-0 transition"
                       >
                         Prendo io!
                       </button>
@@ -2210,38 +2228,40 @@ export default function BananometroApp() {
 
             {/* I MIEI IMPEGNI ATTIVI NELL'AMBIENTE CORRENTE */}
             {envStaffs.length > 0 && (
-              <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0px_#2C1E14]">
+              <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0px_#2C1E14]">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-base" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                  <h3 className="font-bold text-sm" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                     I tuoi impegni attivi ({myActiveTasksInEnv.length})
                   </h3>
-                  <button onClick={() => setActiveTab('missioni')} className="text-xs font-extrabold underline text-[#6E5643]">
+                  <button onClick={() => setActiveTab('missioni')} className="text-xs font-extrabold underline text-[#6E5643] touch-manipulation">
                     Filtra / Tutti →
                   </button>
                 </div>
                 {myActiveTasksInEnv.length === 0 ? (
-                  <p className="text-sm font-bold text-[#6E5643] py-3 text-center">
+                  <p className="text-xs font-bold text-[#6E5643] py-2 text-center">
                     Zero impegni attivi! Tutte le tue banane sono salve 🌴🍌
                   </p>
                 ) : (
-                  <div className="space-y-2">
-                    {myActiveTasksInEnv.slice(0, 4).map((t) => {
+                  <div className="space-y-1.5">
+                    {myActiveTasksInEnv.slice(0, 3).map((t) => {
                       const sp = envStaffs.find((s) => s.id === t.staff_id)
                       const meta = SPACE_META[sp?.space_type] || SPACE_META.staff
                       return (
-                        <div key={t.id} className="p-3 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-between gap-2">
+                        <div key={t.id} className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            {sp && (
-                              <span className={`inline-block px-2 py-0.5 mb-1 rounded-lg border-2 border-[#2C1E14] text-[10px] font-extrabold ${meta.badge}`}>
-                                {meta.icon} {sp.name}
-                              </span>
-                            )}
-                            <p className="font-extrabold text-sm truncate">{t.title}</p>
-                            <p className="text-xs font-bold text-[#6E5643]">Costa -{t.bananas} 🍌 {t.due_date ? `• Scade ${t.due_date}` : ''}</p>
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                              {sp && (
+                                <span className={`inline-block px-1.5 py-0.5 rounded-md border border-[#2C1E14] text-[9px] font-extrabold ${meta.badge}`}>
+                                  {meta.icon} {sp.name}
+                                </span>
+                              )}
+                              <span className="text-[10px] font-black text-rose-800">-{t.bananas}🍌</span>
+                            </div>
+                            <p className="font-extrabold text-xs sm:text-sm truncate">{t.title}</p>
                           </div>
                           <button
                             onClick={() => updateTask(t.id, { status: 'DONE', completed_at: new Date().toISOString() }, `Fatto! +${t.bananas}🍌 liberate 🎉`)}
-                            className="p-2 rounded-xl bg-emerald-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                            className="p-2 rounded-xl bg-emerald-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation shrink-0 transition"
                             title="Segna come fatto e recupera banane"
                           >
                             <CheckCircle2 className="w-4 h-4 text-[#2C1E14]" />
@@ -2258,9 +2278,9 @@ export default function BananometroApp() {
 
         {/* ================= TAB 2: IMPEGNI ================= */}
         {activeTab === 'missioni' && (
-          <section className="space-y-3">
-            <div className="bg-white p-2.5 rounded-2xl border-[3px] border-[#2C1E14] shadow-[4px_4px_0_#2C1E14] space-y-2">
-              <div className="grid grid-cols-4 gap-1.5">
+          <section className="space-y-2.5">
+            <div className="bg-white p-2 rounded-2xl border-[3px] border-[#2C1E14] shadow-[4px_4px_0_#2C1E14] space-y-1.5">
+              <div className="grid grid-cols-4 gap-1">
                 {[
                   { id: 'all', label: '🌍 Tutti' },
                   { id: 'coca', label: `${SPACE_META.coca.icon} ${SPACE_META.coca.label}` },
@@ -2270,7 +2290,7 @@ export default function BananometroApp() {
                   <button
                     key={spFilter.id}
                     onClick={() => setSpaceTypeFilter(spFilter.id)}
-                    className={`py-2 px-1 rounded-xl border-2 text-xs font-extrabold active:translate-y-0.5 transition ${
+                    className={`py-1.5 px-1 rounded-xl border-2 text-[11px] font-extrabold truncate active:translate-y-0.5 touch-manipulation transition ${
                       spaceTypeFilter === spFilter.id
                         ? 'bg-[#2C1E14] border-[#2C1E14] text-[#FFD43B] shadow-[0_2px_0_#6E5643]'
                         : 'bg-[#F6EFE0] border-[#2C1E14] text-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
@@ -2291,7 +2311,7 @@ export default function BananometroApp() {
                   <button
                     key={f.id}
                     onClick={() => setTaskFilter(f.id)}
-                    className={`py-1.5 rounded-xl text-xs font-extrabold transition ${
+                    className={`py-1.5 rounded-xl text-xs font-extrabold touch-manipulation transition ${
                       taskFilter === f.id
                         ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[#2C1E14]'
                         : 'text-[#6E5643]'
@@ -2304,8 +2324,8 @@ export default function BananometroApp() {
             </div>
 
             {filteredTasks.length === 0 ? (
-              <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-8 text-center shadow-[5px_5px_0_#2C1E14]">
-                <p className="font-extrabold text-[#6E5643]">
+              <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-6 text-center shadow-[4px_4px_0_#2C1E14]">
+                <p className="text-xs sm:text-sm font-extrabold text-[#6E5643]">
                   {envStaffs.length === 0
                     ? (isScout ? 'Crea prima una Co.Ca. o una Staff dal tasto 📁+ in alto!' : 'Crea prima un gruppo Lavoro, Amici o Casa dal tasto 📁+ in alto!')
                     : 'Nessun impegno in questa vista! Goditi le banane 🌴🍌'}
@@ -2319,10 +2339,10 @@ export default function BananometroApp() {
                 const meta = SPACE_META[sp?.space_type] || SPACE_META.staff
                 const isExpanded = expandedTaskId === t.id
                 return (
-                  <div key={t.id} className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14]">
+                  <div key={t.id} className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0_#2C1E14]">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                        <div className="flex flex-wrap items-center gap-1 mb-1">
                           {sp && (
                             <span className={`inline-block px-2 py-0.5 rounded-lg border-2 border-[#2C1E14] text-[10px] font-extrabold ${meta.badge}`}>
                               {meta.icon} {sp.name}
@@ -2334,46 +2354,46 @@ export default function BananometroApp() {
                             </span>
                           )}
                         </div>
-                        <h4 className={`font-extrabold text-base ${t.status === 'DONE' ? 'line-through text-gray-400' : ''}`}>
+                        <h4 className={`font-extrabold text-sm sm:text-base ${t.status === 'DONE' ? 'line-through text-gray-400' : ''}`}>
                           {t.title}
                         </h4>
-                        <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs font-bold text-[#6E5643]">
-                          <span className="px-2 py-0.5 rounded-lg bg-rose-100 border-2 border-[#2C1E14] text-rose-950 font-black">
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs font-bold text-[#6E5643]">
+                          <span className="px-2 py-0.5 rounded-lg bg-rose-100 border-2 border-[#2C1E14] text-rose-950 font-black text-[11px]">
                             -{t.bananas} 🍌
                           </span>
-                          {t.due_date && <span className="flex items-center gap-0.5"><Calendar className="w-3 h-3" /> {t.due_date}</span>}
-                          <span>• {assignee ? `${assignee.avatar_emoji} ${assignee.display_name}` : '❓ Orfano'}</span>
+                          {t.due_date && <span className="flex items-center gap-0.5 text-[11px]"><Calendar className="w-3 h-3" /> {t.due_date}</span>}
+                          <span className="text-[11px]">• {assignee ? `${assignee.avatar_emoji} ${assignee.display_name}` : '❓ Orfano'}</span>
                         </div>
                       </div>
                       <button
                         onClick={() => setExpandedTaskId(isExpanded ? null : t.id)}
-                        className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                        className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation shrink-0 transition"
                       >
                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 mt-3">
+                    <div className="flex flex-wrap gap-1.5 mt-2.5">
                       {t.status !== 'DONE' ? (
                         <>
                           {!t.assignee_id && (
                             <button
                               onClick={() => updateTask(t.id, { assignee_id: session.user.id }, `Preso! (-${t.bananas}🍌)`)}
-                              className="px-3 py-1.5 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold transition"
+                              className="px-2.5 py-1.5 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
                             >
                               Prendo io!
                             </button>
                           )}
                           <button
                             onClick={() => updateTask(t.id, { status: 'DONE', completed_at: new Date().toISOString() }, `Smaltito! +${t.bananas}🍌 liberate 🎉`)}
-                            className="px-3 py-1.5 rounded-xl bg-emerald-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold flex items-center gap-1 transition"
+                            className="px-2.5 py-1.5 rounded-xl bg-emerald-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold flex items-center gap-1 transition"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" /> Fatto (+{t.bananas}🍌)
                           </button>
                           {t.staff_id === activeStaffId && (
                             <button
                               onClick={() => setPassTask(t)}
-                              className="px-3 py-1.5 rounded-xl bg-sky-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold flex items-center gap-1 transition"
+                              className="px-2.5 py-1.5 rounded-xl bg-sky-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold flex items-center gap-1 transition"
                             >
                               <ArrowRightLeft className="w-3.5 h-3.5" /> Passa
                             </button>
@@ -2382,14 +2402,14 @@ export default function BananometroApp() {
                       ) : (
                         <button
                           onClick={() => updateTask(t.id, { status: 'TODO', completed_at: null }, 'Impegno riaperto')}
-                          className="px-3 py-1.5 rounded-xl bg-amber-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold transition"
+                          className="px-2.5 py-1.5 rounded-xl bg-amber-200 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
                         >
                           Riapri
                         </button>
                       )}
                       <button
                         onClick={() => deleteTask(t.id)}
-                        className="ml-auto p-1.5 rounded-xl bg-rose-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-rose-900 transition"
+                        className="ml-auto p-1.5 rounded-xl bg-rose-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-rose-900 transition"
                         title="Elimina"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -2397,10 +2417,10 @@ export default function BananometroApp() {
                     </div>
 
                     {isExpanded && (
-                      <div className="mt-3 pt-3 border-t-2 border-dashed border-[#E8DCC4] space-y-2">
-                        <p className="text-xs font-extrabold uppercase text-[#6E5643]">Checklist interna</p>
+                      <div className="mt-2.5 pt-2.5 border-t-2 border-dashed border-[#E8DCC4] space-y-2">
+                        <p className="text-[11px] font-extrabold uppercase text-[#6E5643]">Checklist interna</p>
                         {(t.subtasks || []).map((st) => (
-                          <label key={st.id} className="flex items-center gap-2 text-sm font-bold cursor-pointer">
+                          <label key={st.id} className="flex items-center gap-2 text-xs sm:text-sm font-bold cursor-pointer">
                             <input
                               type="checkbox"
                               checked={st.is_done}
@@ -2410,17 +2430,17 @@ export default function BananometroApp() {
                             <span className={st.is_done ? 'line-through text-gray-400' : ''}>{st.title}</span>
                           </label>
                         ))}
-                        <div className="flex gap-2 mt-2">
+                        <div className="flex gap-1.5 mt-1.5">
                           <input
                             type="text"
                             value={newSubtaskTitle}
                             onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                            placeholder="Aggiungi step (es. Spesa, Prenotazione)..."
-                            className="flex-1 px-3 py-1.5 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-[#FFFDF7]"
+                            placeholder="Aggiungi step..."
+                            className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
                           />
                           <button
                             onClick={() => addSubtask(t.id)}
-                            className="px-3 py-1.5 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold transition"
+                            className="px-3.5 py-1.5 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-sm font-extrabold shrink-0 transition"
                           >
                             +
                           </button>
@@ -2436,16 +2456,16 @@ export default function BananometroApp() {
 
         {/* ================= TAB 3: VITA MIA ================= */}
         {activeTab === 'vitamia' && profile && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* SCHEDA UNICA: BANANE DI OGGI + MEDIA MESE */}
-            <section className="bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] space-y-3">
+            <section className="bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0_#2C1E14] space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-bold text-base flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                  <Sun className="w-4 h-4 text-amber-600" /> Le tue Banane di Oggi
+                <h3 className="font-bold text-sm sm:text-base flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                  <Sun className="w-4 h-4 text-amber-600 shrink-0" /> Le tue Banane di Oggi
                 </h3>
                 {monthlyAverage && (
                   <span
-                    className="px-2.5 py-0.5 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-xs font-black"
+                    className="px-2.5 py-0.5 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-[11px] font-black shrink-0"
                     style={{ fontFamily: "'Fredoka', sans-serif" }}
                   >
                     📊 Media: {monthlyAverage}🍌
@@ -2458,22 +2478,22 @@ export default function BananometroApp() {
                 <b className="text-[#2C1E14]">{myStats.remaining} 🍌</b> dopo vita e impegni).
               </p>
 
-              <div className="flex items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between gap-2 bg-white p-2 rounded-2xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => syncTodayBananas(myStats.effCap - 1)}
-                    className="w-9 h-9 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-black text-lg transition"
+                    className="w-9 h-9 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-black text-lg transition"
                   >
                     -
                   </button>
-                  <span className="text-2xl font-black min-w-[74px] text-center" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                  <span className="text-xl sm:text-2xl font-black min-w-[66px] text-center" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                     {myStats.effCap} 🍌
                   </span>
                   <button
                     type="button"
                     onClick={() => syncTodayBananas(myStats.effCap + 1)}
-                    className="w-9 h-9 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-black text-lg transition"
+                    className="w-9 h-9 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-black text-lg transition"
                   >
                     +
                   </button>
@@ -2482,7 +2502,7 @@ export default function BananometroApp() {
                 <button
                   type="button"
                   onClick={() => setShowDailyCheckin(true)}
-                  className="px-3.5 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-xs transition"
+                  className="px-3 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-xs shrink-0 transition"
                 >
                   Preset / Storico 📅
                 </button>
@@ -2490,52 +2510,51 @@ export default function BananometroApp() {
             </section>
 
             {/* MOMENTI TRANQUILLI (+🍌) */}
-            <section className="bg-emerald-50 border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-base flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                  <Sparkles className="w-4 h-4 text-emerald-700" /> Momenti Tranquilli (aumentano le 🍌)
+            <section className="bg-emerald-50 border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0_#2C1E14] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-bold text-sm flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                  <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" /> Momenti Tranquilli (+🍌)
                 </h3>
                 <button
                   onClick={() => syncTodayBananas(18)}
-                  className="text-[11px] font-extrabold underline text-emerald-900"
+                  className="text-[11px] font-extrabold underline text-emerald-900 shrink-0 touch-manipulation"
                 >
-                  Reset base (18🍌)
+                  Reset (18🍌)
                 </button>
               </div>
-              <p className="text-xs font-bold text-emerald-900/80">
-                Ti stai rilassando? Clicca per ricaricare il tuo casco di banane!
-              </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 {CHILL_MOMENTS.map((m) => (
                   <button
                     key={m.label}
                     onClick={() => applyChillMoment(m)}
-                    className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-200 border-2 border-[#2C1E14] text-xs font-extrabold shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                    className="px-2 py-1.5 rounded-xl bg-white hover:bg-emerald-200 border-2 border-[#2C1E14] text-[11px] font-extrabold shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-between gap-1 transition"
                   >
-                    {m.emoji} {m.label} <span className="text-emerald-700">+{m.bonus}🍌</span>
+                    <span className="truncate">{m.emoji} {m.label}</span>
+                    <span className="text-emerald-700 shrink-0">+{m.bonus}🍌</span>
                   </button>
                 ))}
               </div>
             </section>
+
             {/* AREE DELLO SCLERO (-🍌) */}
-            <section className="bg-rose-50 border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] space-y-3">
-              <h3 className="font-bold text-base" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                🤯 Aree dello Sclero (ti consumano 🍌)
+            <section className="bg-rose-50 border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0_#2C1E14] space-y-2.5">
+              <h3 className="font-bold text-sm" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                🤯 Aree dello Sclero (consumano 🍌)
               </h3>
 
               {activePersonalLoads.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {activePersonalLoads.map((l) => (
-                    <div key={l.id} className="p-2.5 rounded-2xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-extrabold text-[#2C1E14]">{l.label}</p>
-                        <p className="text-xs font-bold text-rose-700">
+                    <div key={l.id} className="p-2 rounded-2xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-extrabold text-[#2C1E14] truncate">{l.label}</p>
+                        <p className="text-[11px] font-bold text-rose-700">
                           -{l.bananas} 🍌 {l.expires_at ? `• Fino al ${l.expires_at}` : '• Attivo ora'}
                         </p>
                       </div>
                       <button
                         onClick={() => deleteScleroArea(l.id)}
-                        className="p-1.5 rounded-xl bg-emerald-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-emerald-900 transition"
+                        className="p-1.5 rounded-xl bg-emerald-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-emerald-900 shrink-0 transition"
                         title="Sclero passato!"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -2545,14 +2564,15 @@ export default function BananometroApp() {
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 {SCLERO_AREAS.map((p) => (
                   <button
                     key={p.label}
                     onClick={() => addScleroArea(`${p.emoji} ${p.label}`, p.bananas)}
-                    className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-200 border-2 border-[#2C1E14] text-xs font-extrabold shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                    className="px-2 py-1.5 rounded-xl bg-white hover:bg-rose-200 border-2 border-[#2C1E14] text-[11px] font-extrabold shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-between gap-1 transition"
                   >
-                    {p.emoji} {p.label} <span className="text-rose-700">-{p.bananas}🍌</span>
+                    <span className="truncate">{p.emoji} {p.label}</span>
+                    <span className="text-rose-700 shrink-0">-{p.bananas}🍌</span>
                   </button>
                 ))}
               </div>
@@ -2562,14 +2582,14 @@ export default function BananometroApp() {
                   type="text"
                   value={customLoadLabel}
                   onChange={(e) => setCustomLoadLabel(e.target.value)}
-                  placeholder="Oppure scrivi il tuo sclero personalizzato..."
-                  className="w-full px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-white"
+                  placeholder="Sclero personalizzato..."
+                  className="w-full px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
                 />
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <select
                     value={customLoadBananas}
                     onChange={(e) => setCustomLoadBananas(Number(e.target.value))}
-                    className="px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold bg-white"
+                    className="w-full min-w-0 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-white"
                   >
                     {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
                       <option key={n} value={n}>-{n} 🍌</option>
@@ -2579,41 +2599,24 @@ export default function BananometroApp() {
                     type="date"
                     value={customLoadExpires}
                     onChange={(e) => setCustomLoadExpires(e.target.value)}
-                    className="flex-1 px-2 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-white"
+                    className="w-full min-w-0 px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
                   />
-                  <button
-                    onClick={() => {
-                      addScleroArea(customLoadLabel, customLoadBananas, customLoadExpires)
-                      setCustomLoadLabel('')
-                      setCustomLoadExpires('')
-                    }}
-                    className="px-4 py-2 rounded-xl bg-rose-400 text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold transition"
-                  >
-                    Aggiungi
-                  </button>
                 </div>
+                <button
+                  onClick={() => {
+                    addScleroArea(customLoadLabel, customLoadBananas, customLoadExpires)
+                    setCustomLoadLabel('')
+                    setCustomLoadExpires('')
+                  }}
+                  className="w-full py-2 rounded-xl bg-rose-400 text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
+                >
+                  + Aggiungi Sclero (-{customLoadBananas}🍌)
+                </button>
               </div>
             </section>
 
-            {/* SLIDER BASE & PROMEMORIA NOTIFICA */}
-            <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] space-y-4">
-              <div>
-                <div className="flex justify-between text-xs font-extrabold mb-1">
-                  <span>🍌 Banane Totali di Partenza</span>
-                  <span className="text-sm font-black" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                    {myStats.effCap} 🍌
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="40"
-                  value={myStats.effCap}
-                  onChange={(e) => syncTodayBananas(Number(e.target.value))}
-                  className="w-full accent-[#2C1E14]"
-                />
-              </div>
-
+            {/* ROUTINE BASE & PROMEMORIA NOTIFICA */}
+            <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0_#2C1E14] space-y-3">
               <div>
                 <div className="flex justify-between text-xs font-extrabold mb-1">
                   <span>🏠 Routine di Base (Lavoro / Studio / Casa)</span>
@@ -2631,22 +2634,22 @@ export default function BananometroApp() {
                 />
               </div>
 
-              <div className="pt-3 border-t-2 border-dashed border-[#E8DCC4] flex items-center justify-between gap-2">
+              <div className="pt-2.5 border-t-2 border-dashed border-[#E8DCC4] flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-extrabold">🔔 Promemoria Check-in Quotidiano</p>
-                  <p className="text-[11px] font-bold text-[#6E5643]">Ti ricorda di aggiornare le banane ogni giorno</p>
+                  <p className="text-xs font-extrabold">🔔 Promemoria Check-in</p>
+                  <p className="text-[11px] font-bold text-[#6E5643]">Avviso quotidiano alle:</p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="time"
                     value={profile.daily_notif_time || '08:30'}
                     onChange={(e) => updateProfileField({ daily_notif_time: e.target.value })}
-                    className="px-2 py-1.5 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold bg-[#FFFDF7]"
+                    className="px-2.5 py-1.5 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-[#FFFDF7]"
                   />
                   <button
                     type="button"
                     onClick={enableNotifications}
-                    className="px-2.5 py-1.5 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold transition"
+                    className="px-3 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold transition"
                   >
                     {notifPermission === 'granted' ? 'Test' : 'Attiva'}
                   </button>
@@ -2655,21 +2658,21 @@ export default function BananometroApp() {
             </section>
 
             {/* SCUDO PRIVACY */}
-            <section className="bg-indigo-50 border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14]">
+            <section className="bg-indigo-50 border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0_#2C1E14]">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-bold text-base flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-                    <Shield className="w-4 h-4 text-indigo-700" /> Scudo Privacy 🛡️
+                  <h3 className="font-bold text-sm flex items-center gap-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                    <Shield className="w-4 h-4 text-indigo-700 shrink-0" /> Scudo Privacy 🛡️
                   </h3>
-                  <p className="text-xs font-bold text-indigo-900/80 mt-0.5">
+                  <p className="text-[11px] font-bold text-indigo-900/80 mt-0.5 leading-snug">
                     {profile.privacy_shield
-                      ? 'Attivo: gli altri vedono solo quante banane ti restano, mai i tuoi scleri privati.'
-                      : 'Disattivo: gli altri possono leggere le etichette delle tue aree dello sclero.'}
+                      ? 'Attivo: gli altri vedono solo quante banane ti restano, mai i tuoi scleri.'
+                      : 'Disattivo: gli altri possono leggere le etichette dei tuoi scleri.'}
                   </p>
                 </div>
                 <button
                   onClick={() => updateProfileField({ privacy_shield: !profile.privacy_shield })}
-                  className={`px-4 py-2 rounded-2xl border-2 border-[#2C1E14] font-extrabold text-xs shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 transition ${
+                  className={`px-3.5 py-2 rounded-2xl border-2 border-[#2C1E14] font-extrabold text-xs shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 touch-manipulation shrink-0 transition ${
                     profile.privacy_shield ? 'bg-indigo-600 text-white' : 'bg-white text-[#2C1E14]'
                   }`}
                 >
@@ -2682,9 +2685,9 @@ export default function BananometroApp() {
 
         {/* ================= TAB 4: GRUPPO / CO.CA. & BANANA D'ORO ================= */}
         {activeTab === 'staff' && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {activeStaff && (
-              <div className="bg-[#FFF9DB] border-2 border-[#2C1E14] rounded-2xl p-3 shadow-[0_3px_0_#2C1E14] text-xs font-bold text-[#2C1E14] flex items-start gap-2">
+              <div className="bg-[#FFF9DB] border-2 border-[#2C1E14] rounded-2xl p-2.5 shadow-[0_3px_0_#2C1E14] text-xs font-bold text-[#2C1E14] flex items-start gap-2">
                 <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#2C1E14]" />
                 <span>
                   {isScout && isCocaSpace
@@ -2695,23 +2698,23 @@ export default function BananometroApp() {
             )}
 
             {topKing && topKing.done_scout_bananas > 0 && (
-              <section className="bg-gradient-to-br from-[#FFE066] to-[#FAB005] border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[5px_5px_0_#2C1E14] text-center">
-                <Trophy className="w-8 h-8 mx-auto text-[#2C1E14]" />
-                <p className="text-xs font-black uppercase tracking-wider mt-1">
+              <section className="bg-gradient-to-br from-[#FFE066] to-[#FAB005] border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[4px_4px_0_#2C1E14] text-center">
+                <Trophy className="w-7 h-7 mx-auto text-[#2C1E14]" />
+                <p className="text-[11px] font-black uppercase tracking-wider mt-1">
                   Banana d'Oro • {activeStaff?.name}
                 </p>
-                <p className="text-3xl mt-2">{topKing.avatar_emoji}</p>
-                <h3 className="text-xl font-bold mt-1" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                <p className="text-2xl mt-1">{topKing.avatar_emoji}</p>
+                <h3 className="text-lg font-bold" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                   {topKing.display_name}
                 </h3>
-                <p className="text-sm font-extrabold mt-0.5">
+                <p className="text-xs font-extrabold mt-0.5">
                   {topKing.done_scout_bananas} 🍌 investite in impegni completati qui!
                 </p>
               </section>
             )}
 
-            <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 shadow-[5px_5px_0_#2C1E14] space-y-3">
-              <h3 className="font-bold text-base" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            <section className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-3.5 shadow-[4px_4px_0_#2C1E14] space-y-2.5">
+              <h3 className="font-bold text-sm sm:text-base" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                 Chi ha più banane rimaste? ({activeStaff?.name || 'Nessuno spazio'})
               </h3>
               {envStaffs.length === 0 ? (
@@ -2720,33 +2723,33 @@ export default function BananometroApp() {
                 </p>
               ) : (
                 memberStatsList.map((m) => (
-                  <div key={m.user_id} className="p-3 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-sm">
+                  <div key={m.user_id} className="p-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-xs sm:text-sm truncate">
                         {m.avatar_emoji} {m.display_name}
                       </span>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border-2 border-[#2C1E14] ${m.status.bg}`}
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-black border-2 border-[#2C1E14] shrink-0 ${m.status.bg}`}
                         style={{ fontFamily: "'Fredoka', sans-serif" }}
                       >
                         {m.remaining > 0 ? `${m.remaining} 🍌 libere` : `${m.remaining} 🍌 💀`}
                       </span>
                     </div>
-                    <div className="h-3.5 bg-[#F1E8D6] rounded-full border-2 border-[#2C1E14] overflow-hidden">
+                    <div className="h-3 bg-[#F1E8D6] rounded-full border-2 border-[#2C1E14] overflow-hidden">
                       <div
                         className={`${m.status.bar} h-full transition-all`}
                         style={{ width: `${Math.max(0, Math.min(100, (m.remaining / m.effCap) * 100))}%` }}
                       />
                     </div>
-                    <div className="flex flex-wrap justify-between gap-1 text-[11px] font-bold text-[#6E5643]">
+                    <div className="flex flex-wrap justify-between gap-1 text-[10px] font-bold text-[#6E5643]">
                       <span>
-                        🤯 Vita -{m.personal_bananas} • {activeSpaceMeta.icon} Qui -{m.current_space_bananas}
-                        {m.other_spaces_bananas > 0 ? ` • 🔒 Altrove -${m.other_spaces_bananas}` : ''}
+                        🤯 -{m.personal_bananas} • {activeSpaceMeta.icon} -{m.current_space_bananas}
+                        {m.other_spaces_bananas > 0 ? ` • 🔒 -${m.other_spaces_bananas}` : ''}
                       </span>
                       <span>✅ {m.done_scout_bananas} fatte</span>
                     </div>
                     {m.visible_life_labels?.length > 0 && (
-                      <p className="text-[11px] font-bold text-indigo-700">
+                      <p className="text-[10px] font-bold text-indigo-700">
                         Scleri dichiarati: {m.visible_life_labels.join(', ')}
                       </p>
                     )}
@@ -2762,7 +2765,7 @@ export default function BananometroApp() {
       {envStaffs.length > 0 && (
         <button
           onClick={openNewTaskModal}
-          className="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 flex items-center justify-center transition"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-30 w-13 h-13 p-3 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-center transition"
           title="Nuovo Impegno"
         >
           <Plus className="w-7 h-7 stroke-[3]" />
@@ -2770,7 +2773,7 @@ export default function BananometroApp() {
       )}
 
       {/* BOTTOM NAV */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t-[3px] border-[#2C1E14] px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t-[3px] border-[#2C1E14] px-2 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
         <div className="max-w-lg mx-auto grid grid-cols-4 gap-1">
           {[
             { id: 'campo', label: isScout ? 'Campo' : 'Home', icon: Compass },
@@ -2784,7 +2787,7 @@ export default function BananometroApp() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition ${
+                className={`py-1.5 rounded-2xl flex flex-col items-center gap-0.5 touch-manipulation transition ${
                   active
                     ? 'bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] font-black'
                     : 'text-[#6E5643] font-bold'
@@ -2800,8 +2803,8 @@ export default function BananometroApp() {
 
       {/* MODAL: NUOVO IMPEGNO */}
       {showNewTask && envStaffs.length > 0 && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
-          <form onSubmit={handleCreateTask} className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-3">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+          <form onSubmit={handleCreateTask} className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-2.5">
             <div className="flex justify-between items-center">
               <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                 Nuovo Impegno 🍌
@@ -2809,7 +2812,7 @@ export default function BananometroApp() {
               <button
                 type="button"
                 onClick={() => setShowNewTask(false)}
-                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2820,7 +2823,7 @@ export default function BananometroApp() {
               <select
                 value={taskForm.staff_id}
                 onChange={(e) => setTaskForm({ ...taskForm, staff_id: e.target.value, event_id: '' })}
-                className="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold bg-[#FFF9DB]"
+                className="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-extrabold bg-[#FFF9DB]"
               >
                 {envStaffs.map((s) => {
                   const meta = SPACE_META[s.space_type] || SPACE_META.staff
@@ -2838,18 +2841,18 @@ export default function BananometroApp() {
               required
               value={taskForm.title}
               onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
-              placeholder={isScout ? 'Es. Organizzare cambusa / Prenotare pullman...' : 'Es. Prenotare pizzeria / Preparare slide...'}
-              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold text-sm bg-[#FFFDF7]"
+              placeholder={isScout ? 'Es. Organizzare cambusa / Pullmann...' : 'Es. Prenotare pizzeria / Slide...'}
+              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
             />
             <div>
-              <label className="text-xs font-extrabold text-[#6E5643]">Quante banane prende questo impegno? (-{taskForm.bananas}🍌)</label>
+              <label className="text-xs font-extrabold text-[#6E5643]">Quante banane prende? (-{taskForm.bananas}🍌)</label>
               <div className="grid grid-cols-5 gap-1.5 mt-1">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => setTaskForm({ ...taskForm, bananas: n })}
-                    className={`py-2 rounded-xl border-2 border-[#2C1E14] font-extrabold text-sm active:translate-y-0.5 transition ${
+                    className={`py-2 rounded-xl border-2 border-[#2C1E14] font-extrabold text-sm active:translate-y-0.5 touch-manipulation transition ${
                       taskForm.bananas === n
                         ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14]'
                         : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14]'
@@ -2865,15 +2868,15 @@ export default function BananometroApp() {
                 type="date"
                 value={taskForm.due_date}
                 onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })}
-                className="px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-[#FFFDF7]"
+                className="w-full min-w-0 px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
               />
               <select
                 value={taskForm.assignee_id}
                 onChange={(e) => setTaskForm({ ...taskForm, assignee_id: e.target.value })}
-                className="px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-white"
+                className="w-full min-w-0 px-2.5 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
               >
-                <option value="">❓ Lascia Orfano</option>
-                <option value={session.user.id}>🙋 Assegna a me ({profile?.display_name})</option>
+                <option value="">❓ Orfano</option>
+                <option value={session.user.id}>🙋 A me ({profile?.display_name})</option>
                 {envMembers
                   .filter((m) => m.user_id !== session.user.id)
                   .map((m) => (
@@ -2886,7 +2889,7 @@ export default function BananometroApp() {
             <select
               value={taskForm.event_id}
               onChange={(e) => setTaskForm({ ...taskForm, event_id: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-white"
+              className="w-full px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-white"
             >
               <option value="">Nessun evento / progetto</option>
               {envEvents
@@ -2899,12 +2902,12 @@ export default function BananometroApp() {
               type="text"
               value={taskForm.new_event_title}
               onChange={(e) => setTaskForm({ ...taskForm, new_event_title: e.target.value })}
-              placeholder={isScout ? '...oppure nuovo evento (es. Campo Invernale)' : '...oppure nuovo progetto/evento (es. Weekend al mare)'}
-              className="w-full px-3 py-2 rounded-xl border-2 border-dashed border-[#2C1E14] text-xs font-bold bg-[#FFFDF7]"
+              placeholder={isScout ? '...oppure nuovo evento (es. Campo Invernale)' : '...oppure nuovo progetto (es. Weekend al mare)'}
+              className="w-full px-3 py-2 rounded-xl border-2 border-dashed border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
             />
             <button
               type="submit"
-              className="w-full py-3 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 font-extrabold transition"
+              className="w-full py-3 rounded-2xl bg-[#FFD43B] border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-base transition"
               style={{ fontFamily: "'Fredoka', sans-serif" }}
             >
               Crea Impegno
@@ -2915,13 +2918,13 @@ export default function BananometroApp() {
 
       {/* MODAL: PASSA L'IMPEGNO */}
       {passTask && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-3">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3">
             <div className="flex justify-between items-center">
               <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>Passa l'Impegno 🤝</h3>
               <button
                 onClick={() => setPassTask(null)}
-                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2932,7 +2935,7 @@ export default function BananometroApp() {
             <div className="space-y-2 max-h-60 overflow-y-auto">
               <button
                 onClick={() => { updateTask(passTask.id, { assignee_id: null }, 'Rimesso tra gli Orfani'); setPassTask(null) }}
-                className="w-full p-3 rounded-2xl bg-[#FFF4E6] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-left text-sm font-extrabold transition"
+                className="w-full p-3 rounded-2xl bg-[#FFF4E6] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-left text-sm font-extrabold transition"
               >
                 ❓ Rimetti nel pool comune (Orfano)
               </button>
@@ -2940,14 +2943,14 @@ export default function BananometroApp() {
                 <button
                   key={m.user_id}
                   onClick={() => { updateTask(passTask.id, { assignee_id: m.user_id }, `Passato a ${m.display_name}!`); setPassTask(null) }}
-                  className="w-full p-3 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 flex items-center justify-between text-sm font-extrabold transition"
+                  className="w-full p-3 rounded-2xl bg-[#FFFDF7] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-between gap-2 text-sm font-extrabold transition"
                 >
-                  <span>{m.avatar_emoji} {m.display_name}</span>
+                  <span className="truncate">{m.avatar_emoji} {m.display_name}</span>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full border-2 border-[#2C1E14] text-xs font-black ${m.status.bg}`}
+                    className={`px-2.5 py-0.5 rounded-full border-2 border-[#2C1E14] text-xs font-black shrink-0 ${m.status.bg}`}
                     style={{ fontFamily: "'Fredoka', sans-serif" }}
                   >
-                    {m.remaining > 0 ? `${m.remaining} 🍌 rimaste` : `${m.remaining} 🍌 💀`}
+                    {m.remaining > 0 ? `${m.remaining} 🍌` : `${m.remaining} 🍌 💀`}
                   </span>
                 </button>
               ))}
@@ -2958,15 +2961,15 @@ export default function BananometroApp() {
 
       {/* MODAL: CREA / UNISCITI A GRUPPO */}
       {showStaffModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3.5">
             <div className="flex justify-between items-center">
               <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                 {isScout ? 'Spazi Scout ⚜️' : 'I tuoi Gruppi 😎'}
               </h3>
               <button
                 onClick={() => setShowStaffModal(false)}
-                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2983,7 +2986,7 @@ export default function BananometroApp() {
                       key={key}
                       type="button"
                       onClick={() => setNewStaffType(key)}
-                      className={`p-2 rounded-2xl border-2 border-[#2C1E14] text-center active:translate-y-0.5 transition ${
+                      className={`p-2 rounded-2xl border-2 border-[#2C1E14] text-center active:translate-y-0.5 touch-manipulation transition ${
                         newStaffType === key
                           ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14]'
                           : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14]'
@@ -2991,7 +2994,7 @@ export default function BananometroApp() {
                     >
                       <p className="text-base">{opt.icon}</p>
                       <p className="text-xs font-black">{opt.label}</p>
-                      <p className="text-[9px] font-bold text-[#5C4636]">{opt.desc}</p>
+                      <p className="text-[9px] font-bold text-[#5C4636] truncate">{opt.desc}</p>
                     </button>
                   )
                 })}
@@ -3003,14 +3006,14 @@ export default function BananometroApp() {
                   onChange={(e) => setNewStaffName(e.target.value)}
                   placeholder={
                     isScout
-                      ? (newStaffType === 'coca' ? 'Es. Co.Ca. Pistoia 1' : newStaffType === 'staff' ? 'Es. Staff Reparto' : 'Es. Pattuglia Logistica')
-                      : (newStaffType === 'coca' ? 'Es. Team Ufficio' : newStaffType === 'staff' ? 'Es. Compagnia del Sabato' : 'Es. Casa & Coinquilini')
+                      ? (newStaffType === 'coca' ? 'Es. Co.Ca. Pistoia 1' : newStaffType === 'staff' ? 'Es. Staff Reparto' : 'Es. Pattuglia')
+                      : (newStaffType === 'coca' ? 'Es. Team Ufficio' : newStaffType === 'staff' ? 'Es. Amici del Sabato' : 'Es. Casa')
                   }
-                  className="flex-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-sm font-bold bg-[#FFFDF7]"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-sm transition"
+                  className="px-4 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-sm shrink-0 transition"
                 >
                   Crea
                 </button>
@@ -3026,11 +3029,11 @@ export default function BananometroApp() {
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     placeholder="ES. A1B2C3"
-                    className="flex-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-sm font-black uppercase tracking-widest bg-[#FFFDF7]"
+                    className="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-black uppercase tracking-widest bg-[#FFFDF7]"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-emerald-300 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 font-extrabold text-sm transition"
+                    className="px-4 py-2 rounded-xl bg-emerald-300 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-sm shrink-0 transition"
                   >
                     Entra
                   </button>
@@ -3046,7 +3049,7 @@ export default function BananometroApp() {
                     setShowStaffModal(false)
                     switchAppMode(isScout ? 'normal' : 'scout')
                   }}
-                  className="w-full py-2.5 px-3 rounded-2xl bg-[#FFF9EB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold text-[#2C1E14] text-center transition"
+                  className="w-full py-2.5 px-3 rounded-2xl bg-[#FFF9EB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold text-[#2C1E14] text-center transition"
                 >
                   {isScout
                     ? '+ Attiva anche Ambiente Personale (Amici & Lavoro) 😎'
@@ -3060,15 +3063,15 @@ export default function BananometroApp() {
 
       {/* MODAL: INVITA */}
       {showInviteModal && activeStaff && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-3 text-center">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3 text-center">
             <div className="flex justify-between items-center">
-              <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+              <h3 className="font-bold text-lg truncate" style={{ fontFamily: "'Fredoka', sans-serif" }}>
                 Invita in {activeStaff.name} 📲
               </h3>
               <button
                 onClick={() => setShowInviteModal(false)}
-                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation shrink-0 transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3085,7 +3088,7 @@ export default function BananometroApp() {
                 setCopiedCode(true)
                 setTimeout(() => setCopiedCode(false), 2000)
               }}
-              className="w-full py-3 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 font-extrabold flex items-center justify-center gap-2 transition"
+              className="w-full py-3 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold flex items-center justify-center gap-2 transition"
               style={{ fontFamily: "'Fredoka', sans-serif" }}
             >
               {copiedCode ? <><Check className="w-4 h-4" /> Copiato per WhatsApp!</> : <><Copy className="w-4 h-4" /> Copia Invito WhatsApp</>}
@@ -3096,13 +3099,13 @@ export default function BananometroApp() {
 
       {/* MODAL: PROFILO & LOGOUT */}
       {showProfileModal && profile && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3.5">
             <div className="flex justify-between items-center">
               <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>Il tuo Profilo</h3>
               <button
                 onClick={() => setShowProfileModal(false)}
-                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 transition"
+                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3115,7 +3118,7 @@ export default function BananometroApp() {
                   <button
                     type="button"
                     onClick={() => switchAppMode('scout')}
-                    className={`p-2 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold active:translate-y-0.5 transition ${
+                    className={`p-2 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold active:translate-y-0.5 touch-manipulation transition ${
                       isScout ? 'bg-[#FFD43B] shadow-[0_2px_0_#2C1E14]' : 'bg-[#FFFDF7]'
                     }`}
                   >
@@ -3124,7 +3127,7 @@ export default function BananometroApp() {
                   <button
                     type="button"
                     onClick={() => switchAppMode('normal')}
-                    className={`p-2 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold active:translate-y-0.5 transition ${
+                    className={`p-2 rounded-xl border-2 border-[#2C1E14] text-xs font-extrabold active:translate-y-0.5 touch-manipulation transition ${
                       !isScout ? 'bg-[#FFD43B] shadow-[0_2px_0_#2C1E14]' : 'bg-[#FFFDF7]'
                     }`}
                   >
@@ -3139,7 +3142,7 @@ export default function BananometroApp() {
                   setShowProfileModal(false)
                   switchAppMode(isScout ? 'normal' : 'scout')
                 }}
-                className="w-full py-2.5 px-3 rounded-2xl bg-[#FFF9EB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold text-[#2C1E14] transition"
+                className="w-full py-2.5 px-3 rounded-2xl bg-[#FFF9EB] hover:bg-[#FFF3BF] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold text-[#2C1E14] transition"
               >
                 {isScout
                   ? '+ Attiva anche Ambiente Personale (Amici & Lavoro) 😎'
@@ -3153,7 +3156,7 @@ export default function BananometroApp() {
                 type="text"
                 value={profile.display_name}
                 onChange={(e) => updateProfileField({ display_name: e.target.value })}
-                className="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7]"
+                className="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
               />
             </div>
             <div>
@@ -3165,14 +3168,14 @@ export default function BananometroApp() {
                   type="email"
                   value={newEmailValue}
                   onChange={(e) => setNewEmailValue(e.target.value)}
-                  placeholder="Nuovo indirizzo email..."
-                  className="flex-1 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-xs font-bold bg-[#FFFDF7]"
+                  placeholder="Nuova email..."
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7]"
                 />
                 <button
                   type="button"
                   disabled={savingAuthUpdate || !newEmailValue.trim()}
                   onClick={handleUpdateEmail}
-                  className="px-3.5 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 text-xs font-extrabold disabled:opacity-50 transition"
+                  className="px-3.5 py-2 rounded-xl bg-[#FFD43B] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation text-xs font-extrabold disabled:opacity-50 shrink-0 transition"
                 >
                   Cambia
                 </button>
@@ -3180,12 +3183,12 @@ export default function BananometroApp() {
             </div>
             <div>
               <label className="text-xs font-extrabold uppercase text-[#6E5643]">Scegli Emoji Avatar</label>
-              <div className="grid grid-cols-5 gap-2 mt-1 max-h-40 overflow-y-auto p-0.5">
+              <div className="grid grid-cols-5 gap-1.5 mt-1 max-h-36 overflow-y-auto p-0.5">
                 {AVATARS.map((em) => (
                   <button
                     key={em}
                     onClick={() => updateProfileField({ avatar_emoji: em })}
-                    className={`py-2 text-2xl rounded-xl border-2 border-[#2C1E14] active:translate-y-0.5 transition ${
+                    className={`py-1.5 text-xl rounded-xl border-2 border-[#2C1E14] active:translate-y-0.5 touch-manipulation transition ${
                       profile.avatar_emoji === em
                         ? 'bg-[#FFD43B] shadow-[0_2px_0_#2C1E14]'
                         : 'bg-[#FFFDF7]'
@@ -3198,20 +3201,20 @@ export default function BananometroApp() {
             </div>
             <button
               onClick={() => supabase.auth.signOut()}
-              className="w-full py-2.5 rounded-2xl bg-rose-200 text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 font-extrabold flex items-center justify-center gap-2 transition"
+              className="w-full py-2.5 rounded-2xl bg-rose-200 text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-sm flex items-center justify-center gap-2 transition"
             >
               <LogOut className="w-4 h-4" /> Esci dall'account
             </button>
           </div>
         </div>
       )}
-      
+
       {/* MODAL: IMPOSTA NUOVA PASSWORD (DA LINK EMAIL) */}
       {showNewPasswordModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center p-3 sm:p-4">
           <form
             onSubmit={handleUpdatePassword}
-            className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 shadow-[6px_6px_0_#2C1E14] space-y-4"
+            className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-4 sm:p-5 pb-[max(1.15rem,env(safe-area-inset-bottom))] shadow-[6px_6px_0_#2C1E14] max-h-[88dvh] overflow-y-auto overscroll-contain space-y-3.5"
           >
             <div className="flex justify-between items-center">
               <h3 className="font-bold text-lg" style={{ fontFamily: "'Fredoka', sans-serif" }}>
@@ -3219,8 +3222,11 @@ export default function BananometroApp() {
               </h3>
               <button
                 type="button"
-                onClick={() => setShowNewPasswordModal(false)}
-                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]"
+                onClick={() => {
+                  setIsRecoveryFlow(false)
+                  setShowNewPasswordModal(false)
+                }}
+                className="p-1.5 rounded-xl bg-[#F6EFE0] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] touch-manipulation"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3236,12 +3242,12 @@ export default function BananometroApp() {
                 value={newPasswordValue}
                 onChange={(e) => setNewPasswordValue(e.target.value)}
                 placeholder="Nuova password..."
-                className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword((prev) => !prev)}
-                className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] transition ${
+                className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] touch-manipulation transition ${
                   showNewPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
                 }`}
                 title={showNewPassword ? 'Nascondi password' : 'Mostra password'}
@@ -3252,7 +3258,7 @@ export default function BananometroApp() {
             <button
               type="submit"
               disabled={savingAuthUpdate}
-              className="w-full py-3 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 font-extrabold transition"
+              className="w-full py-3 rounded-2xl bg-emerald-300 border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-extrabold text-base transition"
               style={{ fontFamily: "'Fredoka', sans-serif" }}
             >
               {savingAuthUpdate ? 'Salvataggio...' : 'Salva Nuova Password ✅'}
@@ -3260,6 +3266,7 @@ export default function BananometroApp() {
           </form>
         </div>
       )}
+
       {/* MODAL: CHECK-IN GIORNALIERO & MEDIA MESE */}
       {showDailyCheckin && (
         <DailyCheckinModal
