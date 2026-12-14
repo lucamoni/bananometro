@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Bananometro Scout',
+        name: 'Bananometro',
         short_name: 'Bananometro',
-        description: 'Bilancia il carico della tua staff scout: prima la vita, poi il servizio.',
+        description: 'Bilancia il carico della tua vita',
         theme_color: '#FFF9EB',
         background_color: '#FFF9EB',
         display: 'standalone',
