@@ -4,7 +4,7 @@ import {
   Share2, Copy, Check, ArrowRightLeft, Trash2, LogOut, Calendar,
   BatteryLow, BatteryMedium, BatteryFull, Compass, ScrollText,
   Heart, Trophy, ChevronDown, ChevronUp, X, Loader2, FolderPlus,
-  Bell, BellRing, Sparkles, HelpCircle, Lock, BarChart3, Sun
+  Bell, BellRing, Sparkles, HelpCircle, Lock, BarChart3, Sun, Eye, EyeOff
 } from 'lucide-react'
 import { supabase } from './supabaseClient'
 
@@ -900,6 +900,7 @@ function AuthScreen() {
   const [mode, setMode] = useState('login') // 'login' | 'signup' | 'magic' | 'forgot'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [displayName, setDisplayName] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState(null)
@@ -1086,15 +1087,27 @@ function AuthScreen() {
                     </button>
                   )}
                 </div>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Almeno 6 caratteri"
-                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Almeno 6 caratteri"
+                    className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] transition ${
+                      showPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
+                    }`}
+                    title={showPassword ? 'Nascondi password' : 'Mostra password'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1192,6 +1205,7 @@ export default function BananometroApp() {
   const [showDailyCheckin, setShowDailyCheckin] = useState(false)
   const [showNewPasswordModal, setShowNewPasswordModal] = useState(false)
   const [newPasswordValue, setNewPasswordValue] = useState('')
+  const [showNewPassword, setShowNewPassword] = useState(false)
   const [newEmailValue, setNewEmailValue] = useState('')
   const [savingAuthUpdate, setSavingAuthUpdate] = useState(false)
 
@@ -3214,15 +3228,27 @@ export default function BananometroApp() {
             <p className="text-xs font-bold text-[#6E5643]">
               Inserisci la nuova password (almeno 6 caratteri) per blindare il tuo casco di banane:
             </p>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={newPasswordValue}
-              onChange={(e) => setNewPasswordValue(e.target.value)}
-              placeholder="Nuova password..."
-              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7]"
-            />
+            <div className="relative">
+              <input
+                type={showNewPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                value={newPasswordValue}
+                onChange={(e) => setNewPasswordValue(e.target.value)}
+                placeholder="Nuova password..."
+                className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((prev) => !prev)}
+                className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] transition ${
+                  showNewPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
+                }`}
+                title={showNewPassword ? 'Nascondi password' : 'Mostra password'}
+              >
+                {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
             <button
               type="submit"
               disabled={savingAuthUpdate}
