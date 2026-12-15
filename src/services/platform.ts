@@ -138,6 +138,25 @@ export async function subscribeDeviceToWebPush(
     return { ok: false, reason: err?.message || 'Errore registrazione Push' }
   }
 }
+export async function unsubscribeDeviceFromWebPush(userId: string): Promise<void> {
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration()
+      const sub = await reg?.pushManager?.getSubscription()
+      if (sub) {
+        const endpoint = sub.endpoint
+        await sub.unsubscribe()
+        await supabase
+          .from('push_subscriptions')
+          .delete()
+          .eq('user_id', userId)
+          .eq('endpoint', endpoint)
+      }
+    }
+  } catch {
+    // Ignora eventuali errori di disiscrizione locale
+  }
+}
 
 export async function shareOrCopyInvite(title: string, text: string, url: string): Promise<'shared' | 'copied'> {
   if (typeof navigator !== 'undefined' && navigator.share && isNativeApp()) {

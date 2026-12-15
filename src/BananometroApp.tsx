@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import {
-  Plus, Share2, Bell, BellRing, FolderPlus, HelpCircle, Loader2,
+  Plus, Share2, Bell, BellRing, BellOff, FolderPlus, HelpCircle, Loader2,
   Compass, ScrollText, Heart, Trophy
 } from 'lucide-react'
 import { supabase } from './supabaseClient'
@@ -11,7 +11,8 @@ import {
 } from './constants/gameData'
 import {
   storage, getNotifyPermission, requestNotifyPermission,
-  sendAppNotification, openDailyCalendarReminder, subscribeDeviceToWebPush
+  sendAppNotification, openDailyCalendarReminder,
+  subscribeDeviceToWebPush, unsubscribeDeviceFromWebPush
 } from './services/platform'
 import { useRealtimeSync } from './hooks/useRealtimeSync'
 import { BananaMascot, EmojiConfetti } from './components/BananaMascot'
@@ -42,7 +43,7 @@ export default function BananometroApp() {
   // Ambienti sbloccati manualmente dall'utente
   const [unlockedModes, setUnlockedModes] = useState<string[]>([])
 
-  // UI, Reazioni Pou & Notifiche
+  // UI, Reazioni & Notifiche
   const [activeTab, setActiveTab] = useState('campo')
   const [taskFilter, setTaskFilter] = useState('mine')
   const [spaceTypeFilter, setSpaceTypeFilter] = useState('all')
@@ -51,7 +52,12 @@ export default function BananometroApp() {
   const [pokeStreak, setPokeStreak] = useState(0)
   const [reaction, setReaction] = useState<{ mood: string; text: string } | null>(null)
   const [confettiEmojis, setConfettiEmojis] = useState<string[] | null>(null)
+
   const [notifPermission, setNotifPermission] = useState(getNotifyPermission)
+  const [notifMuted, setNotifMuted] = useState(
+    () => storage.get('bananometro_notif_muted') === 'true'
+  )
+  const notificationsActive = notifPermission === 'granted' && !notifMuted
 
   // Modali
   const [showNewTask, setShowNewTask] = useState(false)
@@ -62,7 +68,7 @@ export default function BananometroApp() {
   const [showGuide, setShowGuide] = useState(false)
   const [showDailyCheckin, setShowDailyCheckin] = useState(false)
 
-  // Recupero password
+  // Recupero password / invito
   const [isRecoveryFlow, setIsRecoveryFlow] = useState(() => {
     if (typeof window === 'undefined') return false
     const fullUrl = window.location.search + window.location.hash
@@ -296,7 +302,6 @@ export default function BananometroApp() {
     if (session?.user) fetchAllData(false)
   }, [session?.user]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sincronizzazione Realtime su tutte le tabelle Supabase + ritorno da background
   const handleRealtimeRefresh = useCallback(() => {
     fetchAllData(true)
     if (session?.user) {
@@ -354,6 +359,15 @@ export default function BananometroApp() {
     }
   }
 
+  // ==========================================
+  // GESTIONE NOTIFICHE PUSH (ON / OFF)
+  // ==========================================
+  useEffect(() => {
+    if (session?.user?.id && getNotifyPermission() === 'granted' && !notifMuted) {
+      subscribeDeviceToWebPush(session.user.id)
+    }
+  }, [session?.user?.id, notifMuted])
+
   const enableNotifications = async () => {
     const perm = await requestNotifyPermission()
     setNotifPermission(perm)
@@ -362,6 +376,8 @@ export default function BananometroApp() {
       return
     }
     if (perm === 'granted') {
+      storage.remove('bananometro_notif_muted')
+      setNotifMuted(false)
       const subRes = await subscribeDeviceToWebPush(session.user.id)
       if (!subRes.ok) {
         showToast(`⚠️ ${subRes.reason}`)
@@ -373,14 +389,30 @@ export default function BananometroApp() {
         () => setShowDailyCheckin(true)
       )
       setBananaReaction('party', 'Notifiche attive! Riceverai il promemoria anche ad app chiusa 🔔😏')
-      showToast('Dispositivo registrato per le Push! 🔔')
+      showToast('Notifiche attivate! 🔔')
+    } else {
+      showToast('Notifiche bloccate nelle impostazioni del telefono')
+    }
+  }
+
+  const toggleNotifications = async () => {
+    if (notificationsActive) {
+      storage.set('bananometro_notif_muted', 'true')
+      setNotifMuted(true)
+      if (session?.user?.id) {
+        await unsubscribeDeviceFromWebPush(session.user.id)
+      }
+      setBananaReaction('zen', 'Notifiche silenziate! Nessuno ti disturberà 🔕🌴')
+      showToast('Notifiche disattivate 🔕')
+    } else {
+      await enableNotifications()
     }
   }
 
   useEffect(() => {
-    if (!session?.user || !profile) return
+    if (!session?.user || !profile || notifMuted) return
     const checkReminder = () => {
-      if (getNotifyPermission() !== 'granted') return
+      if (getNotifyPermission() !== 'granted' || notifMuted) return
       const notifTime = profile.daily_notif_time || '08:30'
       const notifKey = `bananometro_notified_${todayStr}_${notifTime}`
       if (storage.get(notifKey)) return
@@ -408,7 +440,7 @@ export default function BananometroApp() {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [session, profile, todayCheckin, todayStr])
+  }, [session, profile, todayCheckin, todayStr, notifMuted])
 
   useEffect(() => {
     if (!session?.user || isRecoveryFlow || loadingData || !profile) return
@@ -867,13 +899,13 @@ export default function BananometroApp() {
                 </button>
               )}
               <button
-                onClick={enableNotifications}
+                onClick={toggleNotifications}
                 className={`w-8 h-8 rounded-xl border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] active:translate-y-0.5 touch-manipulation flex items-center justify-center transition ${
-                  notifPermission === 'granted' ? 'bg-amber-200' : 'bg-white'
+                  notificationsActive ? 'bg-amber-200' : 'bg-white text-[#6E5643]'
                 }`}
-                title="Attiva notifiche quotidiane"
+                title={notificationsActive ? 'Disattiva notifiche' : 'Attiva notifiche'}
               >
-                {notifPermission === 'granted' ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
+                {notificationsActive ? <BellRing className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
               </button>
               <button
                 onClick={() => {
@@ -988,7 +1020,7 @@ export default function BananometroApp() {
             SCLERO_AREAS={SCLERO_AREAS}
             onAddScleroArea={addScleroArea}
             onUpdateProfileField={updateProfileField}
-            notifPermission={notifPermission}
+            notifPermission={notificationsActive ? 'granted' : 'default'}
             onEnableNotifications={enableNotifications}
             onDownloadCalendar={() => openDailyCalendarReminder(profile.daily_notif_time || '08:30')}
           />
