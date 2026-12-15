@@ -90,35 +90,53 @@ function urlBase64ToUint8Array(base64String: string) {
   return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)))
 }
 
-export async function subscribeDeviceToWebPush(userId: string): Promise<boolean> {
-  const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY
-  if (!vapidPublicKey || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-    return false
+export async function subscribeDeviceToWebPush(
+  userId: string
+): Promise<{ ok: boolean; reason?: string }> {
+  const vapidPublicKey = (import.meta.env.VITE_VAPID_PUBLIC_KEY || '').trim()
+  if (!vapidPublicKey) {
+    return { ok: false, reason: 'Manca VITE_VAPID_PUBLIC_KEY nella build (fai Redeploy su Vercel)' }
+  }
+  if (!('serviceWorker' in navigator)) {
+    return { ok: false, reason: 'Service Worker non supportato' }
+  }
+  if (!('PushManager' in window)) {
+    return { ok: false, reason: 'Apri l’app dall’icona sulla Home per le Push' }
   }
 
-  const reg = await navigator.serviceWorker.ready
-  let sub = await reg.pushManager.getSubscription()
-  if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-    })
+  try {
+    const reg = await navigator.serviceWorker.ready
+    let sub = await reg.pushManager.getSubscription()
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+      })
+    }
+
+    const json = sub.toJSON()
+    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+      return { ok: false, reason: 'Token Push incompleto dal dispositivo' }
+    }
+
+    const { error } = await supabase.from('push_subscriptions').upsert(
+      {
+        user_id: userId,
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+      },
+      { onConflict: 'user_id,endpoint' }
+    )
+
+    if (error) {
+      return { ok: false, reason: `Errore DB: ${error.message}` }
+    }
+
+    return { ok: true }
+  } catch (err: any) {
+    return { ok: false, reason: err?.message || 'Errore registrazione Push' }
   }
-
-  const json = sub.toJSON()
-  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return false
-
-  const { error } = await supabase.from('push_subscriptions').upsert(
-    {
-      user_id: userId,
-      endpoint: json.endpoint,
-      p256dh: json.keys.p256dh,
-      auth: json.keys.auth,
-    },
-    { onConflict: 'user_id,endpoint' }
-  )
-
-  return !error
 }
 
 export async function shareOrCopyInvite(title: string, text: string, url: string): Promise<'shared' | 'copied'> {

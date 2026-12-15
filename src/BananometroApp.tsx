@@ -348,16 +348,18 @@ export default function BananometroApp() {
       return
     }
     if (perm === 'granted') {
-      await subscribeDeviceToWebPush(session.user.id)
+      const subRes = await subscribeDeviceToWebPush(session.user.id)
+      if (!subRes.ok) {
+        showToast(`⚠️ ${subRes.reason}`)
+        return
+      }
       await sendAppNotification(
         '🍌 Check-in Banane attivo!',
-        `Ciao ${profile?.display_name || ''}! Ogni giorno alle ${profile?.daily_notif_time || '08:30'} ti chiederò quante banane hai.`,
+        `Ciao ${profile?.display_name || ''}! Riceverai la notifica alle ${profile?.daily_notif_time || '08:30'} anche ad app chiusa.`,
         () => setShowDailyCheckin(true)
       )
-      setBananaReaction('party', 'Notifiche attive! Ogni giorno ti ricorderò il check-in banane 🔔😏')
-      showToast('Notifiche attivate! 🔔')
-    } else {
-      showToast('Notifiche bloccate nelle impostazioni del telefono')
+      setBananaReaction('party', 'Notifiche attive! Riceverai il promemoria anche ad app chiusa 🔔😏')
+      showToast('Dispositivo registrato per le Push! 🔔')
     }
   }
 
