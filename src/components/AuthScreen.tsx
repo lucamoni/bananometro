@@ -518,4 +518,3 @@ export function ResetPasswordScreen({ hasSession, initialError, onSuccess, onCan
     </div>
   )
 }
-EOF
