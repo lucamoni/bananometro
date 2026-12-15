@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Loader2, Eye, EyeOff } from 'lucide-react'
+import { Loader2, Eye, EyeOff, Share2, Copy, Check } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { storage } from '../services/platform'
 import { BananaMascot } from './BananaMascot'
@@ -16,8 +16,52 @@ export function AuthScreen() {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
+  const [isStandalone, setIsStandalone] = useState(false)
+  const [copiedUrl, setCopiedUrl] = useState(false)
 
   const isScout = selectedMode === 'scout'
+
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+  const isInAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|GSA|Line|Snapchat/i.test(ua)
+  const isIos = /iPad|iPhone|iPod/.test(ua)
+  const isIosChrome = isIos && /CriOS/i.test(ua)
+
+  useEffect(() => {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true
+    setIsStandalone(standalone)
+
+    const params = new URLSearchParams(window.location.search)
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    const urlError = params.get('error_description') || hashParams.get('error_description')
+    if (urlError) {
+      setMode('login')
+      setMessage('Account già confermato o link già usato! Accedi qui sotto con email e password 🍌')
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault()
+      setDeferredPrompt(e)
+    }
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall)
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall)
+  }, [])
+
+  const handleDirectInstall = async () => {
+    if (!deferredPrompt) return
+    deferredPrompt.prompt()
+    await deferredPrompt.userChoice
+    setDeferredPrompt(null)
+  }
+
+  const handleCopySiteUrl = async () => {
+    await navigator.clipboard.writeText(window.location.origin)
+    setCopiedUrl(true)
+    setTimeout(() => setCopiedUrl(false), 2500)
+  }
 
   const handleSelectAppMode = (newMode: string) => {
     setSelectedMode(newMode)
@@ -43,23 +87,45 @@ export function AuthScreen() {
           email,
           password,
           options: {
+            emailRedirectTo: window.location.origin,
             data: {
               full_name: displayName.trim() || email.split('@')[0],
               app_mode: selectedMode,
             },
           },
         })
-        if (error) throw error
+        if (error) {
+          if (/already registered|already exists/i.test(error.message)) {
+            setMode('login')
+            setMessage('Questo account esiste già! Inserisci la password qui sotto per accedere 🍌')
+            return
+          }
+          throw error
+        }
+        if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setMode('login')
+          setMessage('Hai già un account con questa email! Accedi direttamente qui sotto 🍌')
+          return
+        }
         if (!data.session) {
-          setMessage('Account creato! Controlla la tua email per confermare e accedere.')
+          setMode('login')
+          setMessage('Account creato! Conferma l’email ricevuta e poi accedi qui con email e password 🍌')
         }
       } else {
         storage.remove('bananometro_selected_mode')
         const { error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) throw error
+        if (error) {
+          if (/Email not confirmed/i.test(error.message)) {
+            throw new Error('Devi prima cliccare il link di conferma nella tua email (controlla anche in Spam).')
+          }
+          if (/Invalid login credentials/i.test(error.message)) {
+            throw new Error('Email o password errate. Se hai appena confermato l’email, usa la password scelta.')
+          }
+          throw error
+        }
       }
     } catch (err: any) {
-      setError(err.message || 'Credenziali non valide o errore di connessione.')
+      setError(err.message || 'Errore di connessione.')
     } finally {
       setLoading(false)
     }
@@ -67,196 +133,251 @@ export function AuthScreen() {
 
   return (
     <div
-      className="min-h-[100dvh] w-full overflow-x-hidden bg-[#FFF9EB] flex items-center justify-center px-3.5 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+      className="min-h-[100dvh] w-full overflow-x-hidden bg-[#FFF9EB] flex items-center justify-center px-3.5 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       style={{
         fontFamily: "'Nunito', sans-serif",
         backgroundImage: 'radial-gradient(#E8DCC4 1.2px, transparent 1.2px)',
         backgroundSize: '20px 20px',
       }}
     >
-      <div className="w-full max-w-md bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 sm:p-6 shadow-[5px_5px_0px_#2C1E14]">
-        <div className="flex flex-col items-center text-center mb-4">
-          <BananaMascot mood={isScout ? 'zen' : 'smug'} mode={selectedMode} size={86} />
-          <h1 className="text-3xl font-bold text-[#2C1E14] mt-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-            Bananometro
-          </h1>
-          <p className="text-xs font-bold text-[#6E5643] mt-0.5">
-            {isScout
-              ? 'Co.Ca., Staff & Cambuse: quante banane hai? 🍌'
-              : 'Lavoro, Amici & Casa: quante banane ti restano? 🍌'}
-          </p>
-        </div>
-
-        {/* Toggle pulito Accedi / Registrati */}
-        <div className="grid grid-cols-2 gap-1.5 bg-[#F6EFE0] p-1 rounded-2xl border-2 border-[#2C1E14] mb-4">
-          <button
-            type="button"
-            onClick={() => { setMode('login'); setError(null); setMessage(null) }}
-            className={`py-2 rounded-xl text-xs font-extrabold touch-manipulation transition ${
-              mode === 'login' || mode === 'forgot'
-                ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
-                : 'text-[#6E5643]'
-            }`}
-          >
-            Accedi
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode('signup'); setError(null); setMessage(null) }}
-            className={`py-2 rounded-xl text-xs font-extrabold touch-manipulation transition ${
-              mode === 'signup'
-                ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
-                : 'text-[#6E5643]'
-            }`}
-          >
-            Registrati
-          </button>
-        </div>
-
-        {mode === 'signup' && (
-          <div className="mb-3.5">
-            <p className="text-[11px] font-extrabold uppercase text-center text-[#6E5643] mb-1.5">
-              Scegli il tuo ambiente iniziale:
+      <div className="w-full max-w-md space-y-3">
+        {isInAppBrowser && (
+          <div className="bg-amber-200 border-[3px] border-[#2C1E14] rounded-2xl p-3 shadow-[4px_4px_0_#2C1E14] text-xs font-extrabold text-[#2C1E14] space-y-2">
+            <p>
+              ⚠️ Hai aperto il link dentro WhatsApp o Mail: premi i <b>3 puntini (⋮)</b> o l’icona bussola in basso e scegli <b>Apri in {isIos ? 'Safari' : 'Chrome'}</b> per non perdere l’accesso!
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleSelectAppMode('normal')}
-                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 touch-manipulation transition ${
-                  !isScout
-                    ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
-                    : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80'
-                }`}
-              >
-                <p className="text-xs font-black text-[#2C1E14]">😎 Persone Normali</p>
-                <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
-                  Lavoro, amici, casa
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectAppMode('scout')}
-                className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 touch-manipulation transition ${
-                  isScout
-                    ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
-                    : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80'
-                }`}
-              >
-                <p className="text-xs font-black text-[#2C1E14]">⚜️ Modalità Scout</p>
-                <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
-                  Co.Ca., Staff, cambuse
-                </p>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleCopySiteUrl}
+              className="w-full py-1.5 px-3 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] font-extrabold text-xs flex items-center justify-center gap-1.5"
+            >
+              {copiedUrl ? <><Check className="w-3.5 h-3.5" /> Link copiato!</> : <><Copy className="w-3.5 h-3.5" /> Copia link del sito</>}
+            </button>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          {mode === 'signup' && (
-            <div>
-              <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">
-                {isScout ? 'Nome / Soprannome Scout' : 'Come ti chiami?'}
-              </label>
-              <input
-                type="text"
-                required
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder={isScout ? 'Es. Akela, Luca, Lupo...' : 'Es. Luca, Giulia...'}
-                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={isScout ? 'capo@gruppo.it' : 'nome@email.it'}
-              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
-            />
+        <div className="bg-white border-[3px] border-[#2C1E14] rounded-3xl p-5 sm:p-6 shadow-[5px_5px_0px_#2C1E14]">
+          <div className="flex flex-col items-center text-center mb-4">
+            <BananaMascot mood={isScout ? 'zen' : 'smug'} mode={selectedMode} size={82} />
+            <h1 className="text-3xl font-bold text-[#2C1E14] mt-1.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+              Bananometro
+            </h1>
+            <p className="text-xs font-bold text-[#6E5643] mt-0.5">
+              {isScout
+                ? 'Co.Ca., Staff & Cambuse: quante banane hai? 🍌'
+                : 'Lavoro, Amici & Casa: quante banane ti restano? 🍌'}
+            </p>
           </div>
 
-          {(mode === 'login' || mode === 'signup') && (
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-extrabold uppercase text-[#6E5643]">Password</label>
-                {mode === 'login' && (
-                  <button
-                    type="button"
-                    onClick={() => { setMode('forgot'); setError(null); setMessage(null) }}
-                    className="text-[11px] font-extrabold text-indigo-700 underline touch-manipulation"
-                  >
-                    Password dimenticata?
-                  </button>
-                )}
-              </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Almeno 6 caratteri"
-                  className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
-                />
+          <div className="grid grid-cols-2 gap-1.5 bg-[#F6EFE0] p-1 rounded-2xl border-2 border-[#2C1E14] mb-4">
+            <button
+              type="button"
+              onClick={() => { setMode('login'); setError(null); setMessage(null) }}
+              className={`py-2 rounded-xl text-xs font-extrabold touch-manipulation transition ${
+                mode === 'login' || mode === 'forgot'
+                  ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
+                  : 'text-[#6E5643]'
+              }`}
+            >
+              Accedi
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode('signup'); setError(null); setMessage(null) }}
+              className={`py-2 rounded-xl text-xs font-extrabold touch-manipulation transition ${
+                mode === 'signup'
+                  ? 'bg-[#FFD43B] text-[#2C1E14] border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14]'
+                  : 'text-[#6E5643]'
+              }`}
+            >
+              Registrati
+            </button>
+          </div>
+
+          {mode === 'signup' && (
+            <div className="mb-3.5">
+              <p className="text-[11px] font-extrabold uppercase text-center text-[#6E5643] mb-1.5">
+                Scegli il tuo ambiente iniziale:
+              </p>
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] touch-manipulation transition ${
-                    showPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
+                  onClick={() => handleSelectAppMode('normal')}
+                  className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 touch-manipulation transition ${
+                    !isScout
+                      ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
+                      : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80'
                   }`}
-                  title={showPassword ? 'Nascondi password' : 'Mostra password'}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  <p className="text-xs font-black text-[#2C1E14]">😎 Persone Normali</p>
+                  <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
+                    Lavoro, amici, casa
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectAppMode('scout')}
+                  className={`p-2.5 rounded-2xl border-2 border-[#2C1E14] text-left active:translate-y-0.5 touch-manipulation transition ${
+                    isScout
+                      ? 'bg-[#FFD43B] shadow-[0_3px_0_#2C1E14] -translate-y-0.5'
+                      : 'bg-[#FFFDF7] shadow-[0_2px_0_#2C1E14] opacity-80'
+                  }`}
+                >
+                  <p className="text-xs font-black text-[#2C1E14]">⚜️ Modalità Scout</p>
+                  <p className="text-[10px] font-bold text-[#5C4636] mt-0.5 leading-tight">
+                    Co.Ca., Staff, cambuse
+                  </p>
                 </button>
               </div>
             </div>
           )}
 
-          {mode === 'forgot' && (
-            <div className="flex justify-between items-center text-xs font-bold text-[#6E5643]">
-              <span>Inserisci la tua email per ricevere il link di reset.</span>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {mode === 'signup' && (
+              <div>
+                <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">
+                  {isScout ? 'Nome / Soprannome Scout' : 'Come ti chiami?'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder={isScout ? 'Es. Akela, Luca, Lupo...' : 'Es. Luca, Giulia...'}
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={isScout ? 'capo@gruppo.it' : 'nome@email.it'}
+                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+            </div>
+
+            {(mode === 'login' || mode === 'signup') && (
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-extrabold uppercase text-[#6E5643]">Password</label>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => { setMode('forgot'); setError(null); setMessage(null) }}
+                      className="text-[11px] font-extrabold text-indigo-700 underline touch-manipulation"
+                    >
+                      Password dimenticata?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Almeno 6 caratteri"
+                    className="w-full px-3.5 py-2.5 pr-12 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg border-2 border-[#2C1E14] touch-manipulation transition ${
+                      showPassword ? 'bg-[#FFD43B]' : 'bg-[#F6EFE0]'
+                    }`}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {mode === 'forgot' && (
+              <div className="flex justify-between items-center text-xs font-bold text-[#6E5643]">
+                <span>Inserisci la tua email per ricevere il link di reset.</span>
+                <button
+                  type="button"
+                  onClick={() => { setMode('login'); setError(null); setMessage(null) }}
+                  className="font-extrabold text-[#2C1E14] underline shrink-0 ml-2 touch-manipulation"
+                >
+                  ← Torna al login
+                </button>
+              </div>
+            )}
+
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-rose-950 text-xs font-extrabold">
+                {error}
+              </div>
+            )}
+            {message && (
+              <div className="p-3 rounded-xl bg-emerald-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-emerald-950 text-xs font-extrabold">
+                {message}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-2xl bg-[#FFD43B] hover:bg-[#FCC419] active:translate-y-0.5 touch-manipulation border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-base text-[#2C1E14] flex items-center justify-center gap-2 transition disabled:opacity-60"
+              style={{ fontFamily: "'Fredoka', sans-serif" }}
+            >
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {mode === 'login'
+                ? 'Accedi 🍌'
+                : mode === 'signup'
+                  ? 'Crea Account 🍌'
+                  : 'Invia Link Reset Password 🔑'}
+            </button>
+          </form>
+        </div>
+
+        {/* Istruzioni specifiche per Chrome su iPhone, Safari su iPhone e Chrome su Android */}
+        {!isStandalone && !isInAppBrowser && (
+          <div className="bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-2xl p-3 shadow-[4px_4px_0_#2C1E14] space-y-2 text-xs font-bold text-[#2C1E14]">
+            {deferredPrompt ? (
               <button
                 type="button"
-                onClick={() => { setMode('login'); setError(null); setMessage(null) }}
-                className="font-extrabold text-[#2C1E14] underline shrink-0 ml-2 touch-manipulation"
+                onClick={handleDirectInstall}
+                className="w-full py-2.5 rounded-xl bg-emerald-300 border-2 border-[#2C1E14] shadow-[0_3px_0_#2C1E14] active:translate-y-0.5 touch-manipulation font-black text-sm"
+                style={{ fontFamily: "'Fredoka', sans-serif" }}
               >
-                ← Torna al login
+                📲 Installa Bananometro sulla Home (1 tap)
               </button>
-            </div>
-          )}
-
-          {error && (
-            <div className="p-3 rounded-xl bg-rose-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-rose-950 text-xs font-extrabold">
-              {error}
-            </div>
-          )}
-          {message && (
-            <div className="p-3 rounded-xl bg-emerald-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-emerald-950 text-xs font-extrabold">
-              {message}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-2xl bg-[#FFD43B] hover:bg-[#FCC419] active:translate-y-0.5 touch-manipulation border-[3px] border-[#2C1E14] shadow-[0_4px_0_#2C1E14] font-extrabold text-base text-[#2C1E14] flex items-center justify-center gap-2 transition disabled:opacity-60"
-            style={{ fontFamily: "'Fredoka', sans-serif" }}
-          >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {mode === 'login'
-              ? 'Accedi 🍌'
-              : mode === 'signup'
-                ? 'Crea Account 🍌'
-                : 'Invia Link Reset Password 🔑'}
-          </button>
-        </form>
+            ) : isIosChrome ? (
+              <div className="space-y-2">
+                <p className="leading-snug">
+                  🍎 <b>Sei su Chrome per iPhone:</b> tocca <b>Condividi</b> <Share2 className="w-3.5 h-3.5 inline" /> in <b>alto a destra</b> nella barra indirizzo → <b>Aggiungi alla schermata Home</b> (poi accedi una sola volta dall'icona).
+                </p>
+                <p className="text-[11px] text-[#5C4636] leading-snug">
+                  💡 <i>Vuoi anche le notifiche Push a schermo spento?</i> Su iPhone servono Safari: copia il link e incollalo su Safari prima di aggiungerlo alla Home.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCopySiteUrl}
+                  className="w-full py-1.5 px-3 rounded-xl bg-white border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] font-extrabold text-xs flex items-center justify-center gap-1.5"
+                >
+                  {copiedUrl ? <><Check className="w-3.5 h-3.5" /> Link copiato! Incollalo su Safari</> : <><Copy className="w-3.5 h-3.5" /> Copia link per aprire su Safari</>}
+                </button>
+              </div>
+            ) : isIos ? (
+              <p className="leading-snug">
+                🍎 <b>Icona su iPhone (Safari):</b> tocca <b>Condividi</b> <Share2 className="w-3.5 h-3.5 inline" /> in basso → <b>Aggiungi alla schermata Home</b>, poi accedi una sola volta dall'icona.
+              </p>
+            ) : (
+              <p className="leading-snug">
+                🤖 <b>Icona su Android (Chrome):</b> premi il menu <b>⋮</b> in alto a destra → <b>Installa app</b> (poi accedi una sola volta dall'icona).
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -397,3 +518,4 @@ export function ResetPasswordScreen({ hasSession, initialError, onSuccess, onCan
     </div>
   )
 }
+EOF
