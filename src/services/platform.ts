@@ -1,3 +1,5 @@
+import { supabase } from '../supabaseClient'
+
 // Bridge unico per Storage, Notifiche, Condivisione e Calendario.
 // Quando passerai a Capacitor (iOS / Android nativi), aggiornerai solo questo file.
 
@@ -79,6 +81,44 @@ export async function sendAppNotification(title: string, body: string, onClick?:
       onClick()
     }
   }
+}
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const rawData = atob(base64)
+  return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)))
+}
+
+export async function subscribeDeviceToWebPush(userId: string): Promise<boolean> {
+  const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY
+  if (!vapidPublicKey || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    return false
+  }
+
+  const reg = await navigator.serviceWorker.ready
+  let sub = await reg.pushManager.getSubscription()
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+    })
+  }
+
+  const json = sub.toJSON()
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return false
+
+  const { error } = await supabase.from('push_subscriptions').upsert(
+    {
+      user_id: userId,
+      endpoint: json.endpoint,
+      p256dh: json.keys.p256dh,
+      auth: json.keys.auth,
+    },
+    { onConflict: 'user_id,endpoint' }
+  )
+
+  return !error
 }
 
 export async function shareOrCopyInvite(title: string, text: string, url: string): Promise<'shared' | 'copied'> {

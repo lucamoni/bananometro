@@ -8,26 +8,21 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
       manifest: {
         name: 'Bananometro',
         short_name: 'Bananometro',
-        description: 'Bilancia il carico della tua vita',
         theme_color: '#FFF9EB',
         background_color: '#FFF9EB',
         display: 'standalone',
-        orientation: 'portrait',
-        start_url: '/',
         icons: [
-          {
-            src: 'icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
-          }
-        ]
-      }
+          { src: '/logo.png', sizes: '192x192', type: 'image/png' },
+          { src: '/logo.png', sizes: '512x512', type: 'image/png' },
+        ],
+      },
     })
   ],
 })

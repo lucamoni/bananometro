@@ -11,7 +11,7 @@ import {
 } from './constants/gameData'
 import {
   storage, getNotifyPermission, requestNotifyPermission,
-  sendAppNotification, openDailyCalendarReminder
+  sendAppNotification, openDailyCalendarReminder, subscribeDeviceToWebPush
 } from './services/platform'
 import { useRealtimeSync } from './hooks/useRealtimeSync'
 import { BananaMascot, EmojiConfetti } from './components/BananaMascot'
@@ -348,6 +348,7 @@ export default function BananometroApp() {
       return
     }
     if (perm === 'granted') {
+      await subscribeDeviceToWebPush(session.user.id)
       await sendAppNotification(
         '🍌 Check-in Banane attivo!',
         `Ciao ${profile?.display_name || ''}! Ogni giorno alle ${profile?.daily_notif_time || '08:30'} ti chiederò quante banane hai.`,
