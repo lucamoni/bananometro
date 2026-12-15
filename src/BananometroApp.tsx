@@ -7,7 +7,8 @@ import { supabase } from './supabaseClient'
 import {
   AVATARS_SCOUT, AVATARS_NORMAL, SPACE_META_BY_MODE,
   getScleroAreas, getChillMoments, SARCASTIC_TIPS_SCOUT, SARCASTIC_TIPS_NORMAL,
-  ANNOYED_POKES, getEffectiveCapacity, getMoodForBananas, getRemainingStatus
+  ANNOYED_POKES, getEffectiveCapacity, getMoodForBananas, getRemainingStatus,
+  getPersonalizedPhrases
 } from './constants/gameData'
 import {
   storage, getNotifyPermission, requestNotifyPermission,
@@ -353,10 +354,26 @@ export default function BananometroApp() {
     if (nextStreak >= 5 && nextStreak % 3 === 2) {
       const annoyed = ANNOYED_POKES[Math.floor(Math.random() * ANNOYED_POKES.length)]
       setBananaReaction(annoyed.mood, annoyed.text)
-    } else {
-      const tip = SARCASTIC_TIPS[Math.floor(Math.random() * SARCASTIC_TIPS.length)]
-      setBananaReaction(tip.mood, tip.text)
+      return
     }
+    const customPool = getPersonalizedPhrases({
+      userId: session?.user?.id || '',
+      displayName: profile?.display_name,
+      isScout,
+      spaceName: activeStaff?.name,
+      spaceType: activeStaff?.space_type,
+      remaining: myStats.remaining,
+      effCap: myStats.effCap,
+      members: memberStatsList,
+      myTasks: myActiveTasksInEnv,
+      orphanTasks: orphanTasksInActiveSpace,
+      todayStr,
+    })
+    // Pesca 50% dalle frasi personalizzate gruppo/utente e 50% dal repertorio ampliato
+    const useCustom = customPool.length > 0 && Math.random() < 0.5
+    const source = useCustom ? customPool : SARCASTIC_TIPS
+    const tip = source[Math.floor(Math.random() * source.length)]
+    setBananaReaction(tip.mood, tip.text)
   }
 
   // ==========================================
@@ -769,31 +786,21 @@ export default function BananometroApp() {
 
   const getContextualBanana = () => {
     if (reaction) return reaction
-    const urgent = myActiveTasksInEnv.find((t) => t.due_date && t.due_date <= todayStr)
-    if (urgent) {
-      return {
-        mood: 'panicking',
-        text: `🚨 SVEGLIA! Oggi scade "${urgent.title}" (-${urgent.bananas}🍌). Datti una mossa!`,
-      }
-    }
-    if (myStats.remaining <= 0) {
-      return {
-        mood: 'dead',
-        text: `💀 Sei a ${myStats.remaining}🍌! Non hai più voglia né energia: passa un impegno prima di esplodere!`,
-      }
-    }
-    const dryMate = memberStatsList.find((m) => m.user_id !== session.user.id && m.remaining <= 0)
-    if (dryMate && myStats.remaining >= 4) {
-      return {
-        mood: 'smug',
-        text: `👀 Psst! ${dryMate.display_name} è rimasto senza banane e tu ne hai ${myStats.remaining}🍌. Dagli una mano!`,
-      }
-    }
-    if (orphanTasksInActiveSpace.length > 0 && myStats.remaining >= 3) {
-      return {
-        mood: 'sarcastic',
-        text: `🍌 Ci sono ${orphanTasksInActiveSpace.length} impegni orfani in ${activeStaff?.name}. Ti avanza qualche banana?`,
-      }
+    const customPool = getPersonalizedPhrases({
+      userId: session?.user?.id || '',
+      displayName: profile?.display_name,
+      isScout,
+      spaceName: activeStaff?.name,
+      spaceType: activeStaff?.space_type,
+      remaining: myStats.remaining,
+      effCap: myStats.effCap,
+      members: memberStatsList,
+      myTasks: myActiveTasksInEnv,
+      orphanTasks: orphanTasksInActiveSpace,
+      todayStr,
+    })
+    if (customPool.length > 0) {
+      return customPool[0]
     }
     return { mood: myStats.status.mood, text: myStats.status.quote }
   }

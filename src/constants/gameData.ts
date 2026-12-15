@@ -1,3 +1,10 @@
+export {
+  SARCASTIC_TIPS_SCOUT,
+  SARCASTIC_TIPS_NORMAL,
+  ANNOYED_POKES,
+  getPersonalizedPhrases,
+} from './bananaPhrases'
+
 export const AVATARS_SCOUT = [
   '🍌', '⚜️', '🏕️', '⛺', '🔥', '🧭', '🥾', '🎒', '🗺️', '🔦',
   '🐺', '🐻', '🐆', '🐍', '🐘', '🐒', '🦊', '🦉', '🦅', '🦝',
@@ -71,68 +78,6 @@ export const getChillMoments = (isScout: boolean) => [
   { emoji: '☕', label: 'Caffè tattico', bonus: 1 },
   { emoji: '🎧', label: 'Giro zen', bonus: 2 },
   { emoji: '🛁', label: isScout ? 'Doccia calda' : 'Zero notifiche', bonus: 2 },
-]
-
-export const SARCASTIC_TIPS_SCOUT = [
-  { mood: 'sarcastic', text: 'Una riunione di Co.Ca. che finisce prima delle 23:30? Sì, e io sono un ananas. 🍍' },
-  { mood: 'judging', text: 'Se nessuno prende la cambusa entro venerdì, si cena con pigne e muschio. 🌲' },
-  { mood: 'smug', text: 'Hai già detto "sì lo faccio io" prima di controllare quante banane avevi, vero? 😏' },
-  { mood: 'crying', text: '47 messaggi non letti sul gruppo Staff… e 44 sono vocali da 4 minuti. 😭' },
-  { mood: 'sarcastic', text: 'Ricorda: dire "no, sono a secco di banane" è un atto di eroismo scout. 🦸' },
-  { mood: 'dead', text: 'Tra lavoro, Staff e Co.Ca. hai più schede aperte nel cervello che su Chrome. 💀' },
-  { mood: 'judging', text: 'Occhio agli impegni orfani: se li fissi troppo a lungo diventano magicamente tuoi. 👀' },
-  { mood: 'zen', text: 'Respirone profondo. Il mondo non esplode se mandi quel messaggio domani mattina. 🧘' },
-  { mood: 'smug', text: 'Tranquillo: la Co.Ca. non vede i tuoi impegni di Staff, vede solo che hai già poche banane! 🔒' },
-  { mood: 'sarcastic', text: 'Certo, "è una cosina da 5 minuti" — famose ultime parole prima delle 2 di notte. ⏰' },
-  { mood: 'panicking', text: 'Controlla subito dove hai messo il fazzolettone! No, non è nello zaino! 😱' },
-  { mood: 'crying', text: 'Quando finiscono le banane, restano solo le bucce su cui scivolare. 🍌' },
-  { mood: 'party', text: 'Ogni impegno smaltito vale +10 punti karma e -1 ora di riunione! (forse) 🎉' },
-  { mood: 'judging', text: 'Hai fatto il Check-in Banane di oggi? No? E allora come fa a salire la media del mese?! 😤' },
-  { mood: 'sarcastic', text: 'Il volontariato si fa con le banane che AVANZANO, non vendendo un rene. 🫀' },
-  { mood: 'zen', text: 'Se oggi hai zero voglia, va benissimo così. Fai il bradipo senza sensi di colpa. 🦥' },
-  { mood: 'smug', text: 'Passare un impegno a un capo pieno di banane non è pigrizia, è gioco di squadra! 🤝' },
-  { mood: 'dead', text: 'Burocrazia campo estivo: il boss finale che ti ciuccia 5 banane solo a nominarlo. 📑' },
-  { mood: 'sarcastic', text: '"Dai ci troviamo un attimo su Meet" — durata stimata: 2 ore e 40 minuti. 💻' },
-  { mood: 'happy', text: 'Comunque sei un gran Capo, anche quando vorresti scappare in un eremo senza Wi-Fi! 🏔️' },
-  { mood: 'panicking', text: 'Qualcuno ha prenotato il pullman?! Dimmi che non è ancora tra gli Orfani!! 🚌' },
-  { mood: 'judging', text: 'Lo sai che puoi attivare lo Scudo Privacy così nessuno ti chiede perché sei in sclero? 🛡️' },
-  { mood: 'crying', text: 'Vorrei abbracciarti ma sono una banana digitale. Prenditi una pizza! 🍕' },
-  { mood: 'smug', text: 'Chi ha più banane libere in Co.Ca. oggi paga il caffè alla prossima riunione. ☕' },
-  { mood: 'zen', text: 'Ogni tanto spegni le notifiche, metti lo Scudo ON e goditi il sentiero. 🌿' },
-]
-
-export const SARCASTIC_TIPS_NORMAL = [
-  { mood: 'sarcastic', text: 'Questa call su Teams poteva tranquillamente essere una mail di due righe. 💻🙄' },
-  { mood: 'judging', text: 'Organizzare una cena tra amici: 14 sondaggi su WhatsApp e alla fine si va nella solita pizzeria. 🍕' },
-  { mood: 'smug', text: 'Hai già detto "dai ci penso io" prima di guardare il calendario, vero? Classico. 😏' },
-  { mood: 'crying', text: '47 messaggi non letti sul gruppo "Weekend insieme" e nessuno che prenota niente. 😭' },
-  { mood: 'sarcastic', text: 'Dire "stasera passo, sono a secco di banane" è legittima difesa sociale. 🛡️' },
-  { mood: 'dead', text: 'Lunedì mattina: le tue banane sono ancora in ferie alle Maldive senza campo. 🌴💀' },
-  { mood: 'judging', text: 'Quello nel gruppo che risponde sempre "per me è uguale" merita un malus di -3 banane. 😤' },
-  { mood: 'zen', text: 'Respirone profondo. Il mondo non esplode se rispondi a quel messaggio domani mattina. 🧘' },
-  { mood: 'smug', text: 'Tranquillo: i tuoi amici non vedono i tuoi scleri di lavoro, vedono solo che sei a riserva! 🔒' },
-  { mood: 'sarcastic', text: 'Certo, "è una cosina veloce da 5 minuti" — famose ultime parole alle 18:55 di venerdì. ⏰' },
-  { mood: 'panicking', text: 'Dimmi che non hai dimenticato il regalo di compleanno di stasera!! 😱🎁' },
-  { mood: 'crying', text: 'Fare l’adulto responsabile costa almeno 5 banane al giorno solo per pagare le bollette. 💸' },
-  { mood: 'party', text: 'Ogni sbatti smaltito vale +10 punti karma e zero sensi di colpa sul divano! 🎉' },
-  { mood: 'judging', text: 'Hai fatto il Check-in Banane di oggi? O vuoi arrivare a venerdì con l’encefalogramma piatto?! 😤' },
-  { mood: 'sarcastic', text: 'La tua energia non è illimitata come i giga dell’offerta telefonica. Usala bene. 🔋' },
-  { mood: 'zen', text: 'Se oggi hai zero voglia di vedere gente, fai il bradipo sul divano senza giustificarti. 🦥' },
-  { mood: 'smug', text: 'Passare una commissione a chi ha il casco pieno di banane non è pigrizia, è intelligenza! 🤝' },
-  { mood: 'dead', text: 'SPID, password scaduta e sito che crasha: combo letale da -6 banane istantanee. 💻💥' },
-  { mood: 'sarcastic', text: '"Dai ci sentiamo 5 minuti al telefono" — durata reale: 1 ora e 45 minuti. 📱' },
-  { mood: 'happy', text: 'Comunque te la stai cavando alla grande, anche con mille incastri tra lavoro e vita! ✨' },
-  { mood: 'panicking', text: 'Il frigo è vuoto e sono già le 20:30! Chi salva la cena stasera?! 🍝' },
-  { mood: 'judging', text: 'Attiva lo Scudo Privacy: non devi spiegare a nessuno perché oggi hai le batterie a terra. 🛡️' },
-  { mood: 'crying', text: 'Vorrei offrirti un aperitivo ma sono una banana sullo schermo. Ordina sushi! 🍣' },
-  { mood: 'smug', text: 'Chi ha più banane libere nel gruppo oggi offre il primo giro stasera. 🍻' },
-  { mood: 'zen', text: 'Metti il telefono in "Non disturbare" e goditi un po’ di sano silenzio. 🌿' },
-]
-
-export const ANNOYED_POKES = [
-  { mood: 'judging', text: 'Oh, ma la smetti di punzecchiarmi?! Non sono un antistress! 😤' },
-  { mood: 'sarcastic', text: 'Se cliccassi "Fatto" quanto clicchi me, avresti già finito tutto fino a dicembre. 🙄' },
-  { mood: 'panicking', text: 'BASTAAA mi gira la buccia!! 😵‍💫🍌' },
 ]
 
 export const ENERGY_MOD: Record<string, { mult: number }> = {
