@@ -5,10 +5,14 @@ import { storage } from '../services/platform'
 import { BananaMascot } from './BananaMascot'
 
 export function AuthScreen() {
+  const pendingJoin = storage.get('bananometro_pending_join')
+
   const [selectedMode, setSelectedMode] = useState(
     () => storage.get('bananometro_selected_mode') || 'normal'
   )
-  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login')
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(() =>
+    pendingJoin ? 'signup' : 'login'
+  )
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -83,6 +87,7 @@ export function AuthScreen() {
         setMessage('Ti abbiamo mandato una mail per reimpostare la password! Controlla la posta 🔑')
       } else if (mode === 'signup') {
         storage.set('bananometro_selected_mode', selectedMode)
+        const currentInvite = storage.get('bananometro_pending_join')
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -91,6 +96,7 @@ export function AuthScreen() {
             data: {
               full_name: displayName.trim() || email.split('@')[0],
               app_mode: selectedMode,
+              ...(currentInvite ? { pending_join: currentInvite } : {}),
             },
           },
         })
@@ -109,7 +115,11 @@ export function AuthScreen() {
         }
         if (!data.session) {
           setMode('login')
-          setMessage('Account creato! Conferma l’email ricevuta e poi accedi qui con email e password 🍌')
+          setMessage(
+            currentInvite
+              ? 'Account creato! Clicca il link nella mail di conferma: entrerai subito nel gruppo invitato 🍌'
+              : 'Account creato! Clicca il link nella mail di conferma e poi accedi qui 🍌'
+          )
         }
       } else {
         storage.remove('bananometro_selected_mode')
@@ -169,6 +179,15 @@ export function AuthScreen() {
             </p>
           </div>
 
+          {pendingJoin && (
+            <div className="mb-3.5 p-2.5 rounded-2xl bg-emerald-100 border-2 border-[#2C1E14] shadow-[0_2px_0_#2C1E14] text-xs font-extrabold text-[#2C1E14] text-center">
+              🎟️ Invito rilevato (Codice: <span className="font-black tracking-wider">{pendingJoin}</span>)!
+              <span className="block text-[11px] font-bold text-[#3B5240] mt-0.5">
+                Registrati (o accedi) qui sotto per entrare subito nel gruppo.
+              </span>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-1.5 bg-[#F6EFE0] p-1 rounded-2xl border-2 border-[#2C1E14] mb-4">
             <button
               type="button"
@@ -194,7 +213,7 @@ export function AuthScreen() {
             </button>
           </div>
 
-          {mode === 'signup' && (
+          {mode === 'signup' && !pendingJoin && (
             <div className="mb-3.5">
               <p className="text-[11px] font-extrabold uppercase text-center text-[#6E5643] mb-1.5">
                 Scegli il tuo ambiente iniziale:
@@ -339,7 +358,6 @@ export function AuthScreen() {
           </form>
         </div>
 
-        {/* Istruzioni specifiche per Chrome su iPhone, Safari su iPhone e Chrome su Android */}
         {!isStandalone && !isInAppBrowser && (
           <div className="bg-[#FFF9DB] border-[3px] border-[#2C1E14] rounded-2xl p-3 shadow-[4px_4px_0_#2C1E14] space-y-2 text-xs font-bold text-[#2C1E14]">
             {deferredPrompt ? (
@@ -434,10 +452,10 @@ export function ResetPasswordScreen({ hasSession, initialError, onSuccess, onCan
             Sicurezza Casco 🔑
           </span>
           <h1 className="text-2xl font-bold text-[#2C1E14] mt-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
-            Imposta la Nuova Password
+            Imposta la tua Password
           </h1>
           <p className="text-xs font-bold text-[#6E5643] mt-1">
-            Scegli una nuova password per entrare subito su Bananometro:
+            Scegli una password per entrare subito su Bananometro:
           </p>
         </div>
 
@@ -476,7 +494,7 @@ export function ResetPasswordScreen({ hasSession, initialError, onSuccess, onCan
 
             <div>
               <label className="block text-xs font-extrabold uppercase text-[#6E5643] mb-1">
-                Conferma Nuova Password
+                Conferma Password
               </label>
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -484,7 +502,7 @@ export function ResetPasswordScreen({ hasSession, initialError, onSuccess, onCan
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Ripeti la nuova password"
+                placeholder="Ripeti la password"
                 className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#2C1E14] text-base font-bold bg-[#FFFDF7] focus:outline-none focus:ring-2 focus:ring-amber-400"
               />
             </div>

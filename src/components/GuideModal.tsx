@@ -29,8 +29,8 @@ export function GuideModal({ mode = 'scout', hasBothEnvs = false, onClose }: any
           emoji: '👆',
           head: 'Tocca la Banana!',
           body: isScout
-            ? 'La mascotte stile Pou cambia faccia in base a come stai e ti spara perle sarcastico-scout.'
-            : 'La mascotte stile Pou cambia faccia in base a come stai e ti spara frasi sarcastiche su lavoro, amici e casa.',
+            ? 'La mascotte  cambia faccia in base a come stai e ti spara perle sarcastico-scout.'
+            : 'La mascotte  cambia faccia in base a come stai e ti spara frasi sarcastiche su lavoro, amici e casa.',
         },
       ],
     },

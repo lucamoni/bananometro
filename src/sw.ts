@@ -35,13 +35,14 @@ self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {}
   const title = data.title || '🍌 Quante banane hai oggi?'
   const body = data.body || 'Apri Bananometro e segna le banane nel tuo casco!'
+  const tag = data.tag || 'bananometro-daily'
 
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: '/logo.png',
       badge: '/logo.png',
-      tag: 'bananometro-daily',
+      tag,
       renotify: true,
       data: { url: data.url || '/' },
     } as NotificationOptions)

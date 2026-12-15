@@ -66,7 +66,7 @@ export default function BananometroApp() {
   const [isRecoveryFlow, setIsRecoveryFlow] = useState(() => {
     if (typeof window === 'undefined') return false
     const fullUrl = window.location.search + window.location.hash
-    return fullUrl.includes('recovery=1') || fullUrl.includes('type=recovery')
+    return fullUrl.includes('recovery=1') || fullUrl.includes('type=recovery') || fullUrl.includes('type=invite')
   })
   const [recoveryError, setRecoveryError] = useState<string | null>(null)
 
@@ -101,14 +101,25 @@ export default function BananometroApp() {
       window.history.replaceState({}, '', window.location.pathname)
     }
 
-    if (tokenHash && type === 'recovery') {
+    if (tokenHash && (type === 'recovery' || type === 'invite')) {
       setIsRecoveryFlow(true)
-      supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }).then(({ data, error }) => {
+      supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as any }).then(({ data, error }) => {
         window.history.replaceState({}, '', window.location.pathname)
         if (error) {
           setRecoveryError('Questo link è scaduto o è già stato usato. Torna al login e chiedine uno nuovo.')
         } else if (data?.session) {
           setSession(data.session)
+        }
+        setAuthReady(true)
+      })
+    } else if (tokenHash && (type === 'signup' || type === 'email')) {
+      supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as any }).then(({ data, error }) => {
+        window.history.replaceState({}, '', window.location.pathname)
+        if (data?.session) {
+          setSession(data.session)
+          showToast('Email confermata! Benvenuto su Bananometro 🍌')
+        } else if (error) {
+          showToast('Email già confermata! Accedi con email e password 🍌')
         }
         setAuthReady(true)
       })
@@ -211,9 +222,12 @@ export default function BananometroApp() {
     const uid = session.user.id
 
     let joinedSpaceId: string | null = null
-    const pendingJoin = storage.get('bananometro_pending_join')
+    const pendingJoin = storage.get('bananometro_pending_join') || session.user.user_metadata?.pending_join
     if (pendingJoin) {
       storage.remove('bananometro_pending_join')
+      if (session.user.user_metadata?.pending_join) {
+        supabase.auth.updateUser({ data: { pending_join: null } })
+      }
       const { data: joinedId, error } = await supabase.rpc('join_staff_by_code', { p_code: pendingJoin })
       if (!error && joinedId) {
         joinedSpaceId = joinedId
